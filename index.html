@@ -259,39 +259,19 @@
         .note .warn dd { color: #9a3412; }
         .note .tip dd { color: var(--green); }
 
-        /* ===== بطاقة المواد المقترحة ===== */
-        .upsell-head {
-            flex: none; color: #fff; padding: 20px 18px 18px;
-            background:
-                radial-gradient(circle, rgba(255,255,255,.14) 1.5px, transparent 2px) 0 0 / 20px 20px,
-                linear-gradient(150deg, #f59e0b, var(--orange));
+        /* ===== المواد المقترحة داخل البطاقة الأولى ===== */
+        .grid-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .journey-count { color: var(--green); font-weight: 900; }
+        .grid-sub { grid-column: 1 / -1; font-size: 14px; font-weight: 800; color: var(--orange); margin-top: 4px; }
+        .subject-tile.suggest {
+            background: #fff; border: 2px dashed var(--tc); color: var(--tc); text-decoration: none;
         }
-        .upsell-head h2 { margin: 0; font-size: 22px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
-        .upsell-head p { margin: 8px 0 0; font-size: 15px; font-weight: 700; line-height: 1.6; }
-        .journey { margin: 14px 14px 0; padding: 14px; border-radius: 18px; background: var(--bg); }
-        .journey-label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; margin-bottom: 10px; }
-        .journey-label b { color: var(--green); }
-        .segments { display: flex; gap: 6px; }
-        .seg { flex: 1; height: 12px; border-radius: 999px; background: repeating-linear-gradient(45deg, #e3e9e6, #e3e9e6 4px, #eef2f0 4px, #eef2f0 8px); }
-        .seg.on { box-shadow: 0 2px 6px rgba(0,0,0,.15); }
-        .offers { padding: 0 14px 12px; display: grid; gap: 10px; }
-        .offer {
-            display: flex; gap: 12px; align-items: flex-start;
-            border: 1px solid var(--line); border-radius: 18px; padding: 12px;
-            animation: slideIn .45s cubic-bezier(.25,1,.5,1) both; animation-delay: calc(var(--i) * 80ms);
+        .subject-tile.suggest i.bg { opacity: .12; }
+        .subject-tile.suggest .tile-teacher { color: var(--muted); white-space: normal; }
+        .subject-tile.suggest small {
+            align-self: flex-start; background: #25d366; color: #fff;
+            padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; margin-top: 6px;
         }
-        .offer-icon { width: 48px; height: 48px; flex: none; border-radius: 14px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; }
-        .offer-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-        .offer-body b { font-size: 16px; font-weight: 900; }
-        .offer-body span { font-size: 14px; color: var(--muted); font-weight: 700; line-height: 1.5; }
-        .offer-btn {
-            align-self: flex-start; margin-top: 8px;
-            display: inline-flex; align-items: center; gap: 6px;
-            background: #25d366; color: #fff; text-decoration: none;
-            font-weight: 900; font-size: 14px; padding: 7px 14px; border-radius: 999px;
-            box-shadow: 0 4px 12px rgba(37,211,102,.3);
-        }
-        .offer-btn:active { transform: scale(.96); }
 
         /* ===== بطاقة الترشيح ===== */
         .ref-head {
@@ -642,7 +622,9 @@ ${code} ✅`;
     }
 
     /* ---------- البطاقات ---------- */
-    function heroCard(data, subjects, totals, monthLabel) {
+    function heroCard(data, subjects, totals, monthLabel, enrolled) {
+        const missing = missingSubjects(enrolled);
+        const have = CATALOG.length - missing.length;
         const name = data.student.name || G('البطل', 'البطلة');
         const first = name.split(' ')[0];
         const rank = totals.pct !== null ? rankFor(totals.pct) : null;
@@ -681,8 +663,8 @@ ${code} ✅`;
                 <div class="stat"><i class="fas fa-star" style="color:var(--gold)"></i><b>${totals.pct !== null ? `<span data-count="${totals.pct}">0</span>%` : `<span data-count="${totals.fullMarks}">0</span>`}</b><span class="lbl">${totals.pct !== null ? 'متوسط الدرجات' : 'درجة كاملة'}</span></div>
             </div>
             <div class="hero-msg">${esc(heroMessage(first, totals.pct, totals.count))}</div>
-            <div class="section-label">موادي في ${monthLabel}</div>
-            <div class="scroll"><div class="subject-grid">${tiles}</div></div>
+            <div class="section-label grid-head"><span>موادي في ${monthLabel}</span><span class="journey-count">${have} من ${CATALOG.length} مواد</span></div>
+            <div class="scroll"><div class="subject-grid">${tiles}${suggestedTiles(data, missing)}</div></div>
         </article></section>`;
     }
 
@@ -814,59 +796,25 @@ ${code} ✅`;
         </article></section>`;
     }
 
-    /* ---------- بطاقة المواد المقترحة (لولي الأمر) ---------- */
-    // تظهر فقط إن وُجدت مواد غير مسجَّل فيها، وتبني على إنجاز الطفل الفعلي
-    function upsellCard(data, enrolled, subjects) {
-        const missing = CATALOG.filter(c => !enrolled.some(s => c.match.test(s.subject)));
+    /* ---------- المواد المقترحة: مربعات داخل البطاقة الأولى بجانب مواد الطالب ---------- */
+    // المواد غير المسجَّل فيها فقط، وكل مربع يفتح واتساب الإدارة برسالة حجز جاهزة
+    const missingSubjects = enrolled => CATALOG.filter(c => !enrolled.some(s => c.match.test(s.subject)));
+
+    function suggestedTiles(data, missing) {
         if (!missing.length) return '';
-
         const name = data.student.name || G('البطل', 'البطلة');
-        const first = name.split(' ')[0];
-        const graded = subjects.filter(s => s.pct !== null);
-        const best = graded.length ? graded.reduce((a, b) => b.pct > a.pct ? b : a) : null;
-        const total = subjects.reduce((a, s) => a + s.count, 0);
-
-        const hook = best && best.pct >= 75
-            ? `${esc(first)} ${G('يحقق', 'تحقق', 'يحقق')} <b>${best.pct}%</b> في ${esc(best.subject)} — ${G('مستعد', 'مستعدة', 'جاهز')} لتحدٍّ جديد! 🚀`
-            : total
-                ? `${sessionsText(total)} هذا الشهر — التزام رائع يستحق أن نبني عليه 💪`
-                : `ابدأوا رحلة التعلّم مع جامع بالمادة الأقرب لاهتمام ${esc(first)} 🌱`;
-
-        const have = CATALOG.length - missing.length;
-        const segments = CATALOG.map(c => {
-            const on = !missing.includes(c);
-            return `<span class="seg${on ? ' on' : ''}" style="${on ? `background:${styleFor(c.subject).color}` : ''}" title="${esc(c.subject)}"></span>`;
-        }).join('');
-
-        const offers = missing.map((c, i) => {
+        const tiles = missing.map(c => {
             const st = styleFor(c.subject);
-            const msg = `السلام عليكم، أرغب في تسجيل ${name} (كود ${data.student.code}) في مادة ${c.subject} بمنصة جامع`;
-            const btn = WHATSAPP_NUMBER
-                ? `<a class="offer-btn" href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> احجز حصة تجريبية</a>`
-                : '';
-            return `
-                <div class="offer" style="--i:${i}">
-                    <div class="offer-icon" style="background:linear-gradient(150deg, ${st.color}, ${st.dark})"><i class="fas ${st.icon}"></i></div>
-                    <div class="offer-body"><b>${esc(c.subject)}</b><span>${esc(c.benefit)}</span>${btn}</div>
-                </div>`;
+            const msg = `السلام عليكم، أرغب في حجز حصة تجريبية لـ${name} (كود ${data.student.code}) في مادة ${c.subject} بمنصة جامع`;
+            const inner = `
+                <i class="fas ${st.icon} bg"></i>
+                <strong>${esc(c.subject)}<span class="tile-teacher">${esc(c.benefit)}</span></strong>
+                <small><i class="fas fa-plus"></i> احجز حصة تجريبية</small>`;
+            return WHATSAPP_NUMBER
+                ? `<a class="subject-tile suggest" style="--tc:${st.color}" href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${inner}</a>`
+                : `<div class="subject-tile suggest" style="--tc:${st.color}">${inner}</div>`;
         }).join('');
-
-        return `
-        <section class="slide"><article class="card">
-            <div class="upsell-head">
-                <h2><i class="fas fa-gift"></i> ${G('وسّعوا رحلة بطلكم', 'وسّعوا رحلة بطلتكم', 'وسّعوا رحلة التعلّم')}</h2>
-                <p>${hook}</p>
-            </div>
-            <div class="scroll">
-                <div class="journey">
-                    <div class="journey-label"><span>رحلة ${esc(first)} في جامع</span><b>${have} من ${CATALOG.length} مواد</b></div>
-                    <div class="segments">${segments}</div>
-                </div>
-                <div class="section-label">مواد ${G('تناسبه', 'تناسبها', 'مقترحة')}</div>
-                <div class="offers">${offers}</div>
-                ${WHATSAPP_NUMBER ? '' : '<div class="empty" style="padding-top:4px">للتسجيل تواصلوا مع إدارة جامع</div>'}
-            </div>
-        </article></section>`;
+        return `<div class="grid-sub">✨ ${G('أكمل رحلتك', 'أكملي رحلتك', 'أكمل رحلتك')} بمواد جديدة</div>${tiles}`;
     }
 
     /* ---------- بطاقة الترشيح (لولي الأمر، على مستوى العائلة) ---------- */
@@ -1017,11 +965,10 @@ ${code} ✅`;
 
         const deck = $('deck');
         deck.innerHTML =
-            heroCard(data, subjects, totals, monthLabel) +
+            heroCard(data, subjects, totals, monthLabel, merged) +
             subjects.map(s => subjectCard(s, ctx)).join('') +
             parentCard(data, subjects, totals) +
-            referralCard(data) +
-            upsellCard(data, merged, subjects);
+            referralCard(data);
 
         deck.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy)));
         deck.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', shareReferral));
