@@ -244,6 +244,40 @@
         .note .warn dd { color: #9a3412; }
         .note .tip dd { color: var(--green); }
 
+        /* ===== بطاقة المواد المقترحة ===== */
+        .upsell-head {
+            flex: none; color: #fff; padding: 20px 18px 18px;
+            background:
+                radial-gradient(circle, rgba(255,255,255,.14) 1.5px, transparent 2px) 0 0 / 20px 20px,
+                linear-gradient(150deg, #f59e0b, var(--orange));
+        }
+        .upsell-head h2 { margin: 0; font-size: 22px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+        .upsell-head p { margin: 8px 0 0; font-size: 15px; font-weight: 700; line-height: 1.6; }
+        .journey { margin: 14px 14px 0; padding: 14px; border-radius: 18px; background: var(--bg); }
+        .journey-label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+        .journey-label b { color: var(--green); }
+        .segments { display: flex; gap: 6px; }
+        .seg { flex: 1; height: 12px; border-radius: 999px; background: repeating-linear-gradient(45deg, #e3e9e6, #e3e9e6 4px, #eef2f0 4px, #eef2f0 8px); }
+        .seg.on { box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+        .offers { padding: 0 14px 12px; display: grid; gap: 10px; }
+        .offer {
+            display: flex; gap: 12px; align-items: flex-start;
+            border: 1px solid var(--line); border-radius: 18px; padding: 12px;
+            animation: slideIn .45s cubic-bezier(.25,1,.5,1) both; animation-delay: calc(var(--i) * 80ms);
+        }
+        .offer-icon { width: 48px; height: 48px; flex: none; border-radius: 14px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .offer-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .offer-body b { font-size: 16px; font-weight: 900; }
+        .offer-body span { font-size: 14px; color: var(--muted); font-weight: 700; line-height: 1.5; }
+        .offer-btn {
+            align-self: flex-start; margin-top: 8px;
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #25d366; color: #fff; text-decoration: none;
+            font-weight: 900; font-size: 14px; padding: 7px 14px; border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(37,211,102,.3);
+        }
+        .offer-btn:active { transform: scale(.96); }
+
         /* ===== حالات ===== */
         .overlay { position: absolute; inset: 0; z-index: 30; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 28px; text-align: center; }
         .overlay[hidden] { display: none; }
@@ -321,13 +355,30 @@
     // ضع هنا رابط نشر Apps Script (ينتهي بـ /exec)
     const API_URL = 'https://script.google.com/macros/s/AKfycbxOVy15JrrYN-uE2pFJipKMRgJrOB5QVOHVYzIihaoq7jJBNIwZ0hyWalKhWi5BrtX4og/exec';
 
+    // رقم واتساب الإدارة لطلبات تسجيل مواد جديدة (بالصيغة الدولية بدون + أو أصفار، مثل 9665XXXXXXXX)
+    // إذا تُرك فارغاً تظهر بطاقة المواد المقترحة بدون زر واتساب
+    const WHATSAPP_NUMBER = '';
+
+    // المواد التي تقدمها جامع، وفائدة كل مادة كما تظهر لولي الأمر
+    const CATALOG = [
+        { subject: 'English',  match: /english|انجليزي|إنجليزي/i, benefit: 'محادثة وثقة باللغة الإنجليزية من عمر صغير' },
+        { subject: 'لغتي',     match: /لغتي|عربي/,               benefit: 'قراءة وكتابة سليمة وتعبير واثق' },
+        { subject: 'رياضيات',  match: /رياضيات|math/i,           benefit: 'تفكير منطقي وحل مسائل بثقة' },
+        { subject: 'قرآن',     match: /قرآن|قران/,               benefit: 'حفظ وتجويد بأسلوب محبّب للطفل' },
+        { subject: 'علوم',     match: /علوم|science/i,           benefit: 'تجارب واكتشاف يغذّي الفضول' }
+    ];
+
+    // الصياغة حسب الجنس: G(للبطل, للبطلة, محايد إن لم يُحدَّد الجنس)
+    let GENDER = '';
+    const G = (m, f, n = m) => GENDER === 'm' ? m : GENDER === 'f' ? f : n;
+
     const GRADE_MAX = 30;
     const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
     const RANKS = [
-        { min: 90, name: "محترف", icon: "fa-trophy" },
-        { min: 75, name: "متميز", icon: "fa-medal" },
-        { min: 50, name: "متوسط", icon: "fa-shield-halved" },
-        { min: 0,  name: "منطلق", icon: "fa-seedling" }
+        { min: 90, name: "محترف", nameF: "محترفة", icon: "fa-trophy" },
+        { min: 75, name: "متميز", nameF: "متميزة", icon: "fa-medal" },
+        { min: 50, name: "متوسط", nameF: "متوسطة", icon: "fa-shield-halved" },
+        { min: 0,  name: "منطلق", nameF: "منطلقة", icon: "fa-seedling" }
     ];
     const SUBJECT_STYLES = [
         { match: /english|انجليزي|إنجليزي/i, icon: "fa-language",   color: "#2563eb", dark: "#1e40af" },
@@ -370,14 +421,14 @@
         };
     }
 
-    /* ---------- رسائل التحفيز (بصياغة تناسب الولد والبنت) ---------- */
+    /* ---------- رسائل التحفيز (بطل / بطلة، أو صياغة محايدة إن لم يُحدَّد الجنس) ---------- */
     function heroMessage(firstName, pct, count) {
-        if (!count) return `أهلاً يا ${firstName}! الشهر في بدايته، وكل حصة تحضرها خطوة جديدة نحو القمة 🚀`;
-        if (pct === null) return `رائع يا ${firstName}! ${sessionsText(count)} هذا الشهر — الاستمرار هو سر الأبطال 💪`;
-        if (pct >= 90) return `مستوى الأبطال يا ${firstName}! 🏆 أداء يفخر به الجميع`;
-        if (pct >= 75) return `أداء متميز يا ${firstName}! 🔥 خطوة صغيرة وتصل للقمة`;
-        if (pct >= 50) return `بداية قوية يا ${firstName}! 🚀 التركيز في الحصة يرفع درجاتك بسرعة`;
-        return `كل بطل بدأ من هنا يا ${firstName} 🌱 الحصة القادمة فرصة جديدة`;
+        if (!count) return `أهلاً يا ${firstName}! الشهر في بدايته، وكل حصة ${G('تحضرها', 'تحضرينها', 'تحضرها')} خطوة جديدة نحو القمة 🚀`;
+        if (pct === null) return `رائع يا ${firstName}! ${sessionsText(count)} هذا الشهر — ${G('أنت بطل الالتزام', 'أنتِ بطلة الالتزام', 'الاستمرار هو سر الأبطال')} 💪`;
+        if (pct >= 90) return `${G('أنت بطل حقيقي', 'أنتِ بطلة حقيقية', 'مستوى الأبطال')} يا ${firstName}! 🏆 أداء يفخر به الجميع`;
+        if (pct >= 75) return `أداء متميز يا ${firstName}! 🔥 خطوة صغيرة ${G('وتصل', 'وتصلين', 'وتصل')} للقمة`;
+        if (pct >= 50) return `بداية قوية يا ${firstName}! 🚀 ${G('ركّز في الحصة وسترتفع درجاتك بسرعة', 'ركّزي في الحصة وسترتفع درجاتك بسرعة', 'التركيز في الحصة يرفع درجاتك بسرعة')}`;
+        return `${G('كل بطل بدأ', 'كل بطلة بدأت', 'كل بطل بدأ')} من هنا يا ${firstName} 🌱 الحصة القادمة فرصة جديدة`;
     }
 
     function subjectMessage(s) {
@@ -390,9 +441,10 @@
 
     /* ---------- البطاقات ---------- */
     function heroCard(data, subjects, totals, monthLabel) {
-        const name = data.student.name || 'البطل';
+        const name = data.student.name || G('البطل', 'البطلة');
         const first = name.split(' ')[0];
         const rank = totals.pct !== null ? rankFor(totals.pct) : null;
+        const heroChip = GENDER ? `<span class="chip chip-ghost"><i class="fas fa-${G('user-astronaut', 'crown')}"></i> ${G('بطل جامع', 'بطلة جامع')}</span>` : '';
 
         const tiles = subjects.map((s, i) => `
             <button class="subject-tile" type="button" data-go="${i + 1}" style="background:linear-gradient(150deg, ${s.style.color}, ${s.style.dark})">
@@ -408,7 +460,8 @@
                 <div class="avatar">${esc(first.charAt(0))}</div>
                 <h1 class="hero-name">${esc(name)}</h1>
                 <div class="hero-sub">
-                    ${rank ? `<span class="chip chip-gold"><i class="fas ${rank.icon}"></i> ${rank.name}</span>` : ''}
+                    ${heroChip}
+                    ${rank ? `<span class="chip chip-gold"><i class="fas ${rank.icon}"></i> ${G(rank.name, rank.nameF)}</span>` : ''}
                     <span class="chip chip-ghost"><i class="fas fa-hashtag"></i> ${esc(data.student.code)}</span>
                 </div>
             </div>
@@ -517,13 +570,14 @@
     }
 
     function parentCard(data, subjects, totals) {
-        const name = data.student.name || 'البطل';
+        const name = data.student.name || G('البطل', 'البطلة');
         const graded = subjects.filter(s => s.pct !== null);
         const best = graded.length ? graded.reduce((a, b) => b.pct > a.pct ? b : a) : null;
         const weakest = graded.length > 1 ? graded.reduce((a, b) => b.pct < a.pct ? b : a) : null;
 
+        const subjectCount = new Set(subjects.map(s => s.subject)).size;
         const points = [
-            `<li><i class="fas fa-calendar-check" style="color:var(--mint)"></i><span>حضر <b>${totals.count}</b> ${unit(totals.count, 'حصة', 'حصص')} في <b>${subjects.length}</b> ${subjects.length > 2 ? 'مواد' : 'مادة'} بإجمالي <b>${hours(totals.minutes)}</b> ساعة تعلّم.</span></li>`
+            `<li><i class="fas fa-calendar-check" style="color:var(--mint)"></i><span>${G('حضر', 'حضرت')} <b>${totals.count}</b> ${unit(totals.count, 'حصة', 'حصص')} في <b>${subjectCount}</b> ${subjectCount > 2 ? 'مواد' : 'مادة'} بإجمالي <b>${hours(totals.minutes)}</b> ساعة تعلّم.</span></li>`
         ];
         if (best) points.push(`<li><i class="fas fa-trophy" style="color:var(--gold)"></i><span>أقوى مادة: <b>${esc(best.subject)}</b> بمتوسط ${best.pct}%.</span></li>`);
         if (weakest && weakest !== best && weakest.pct < 80) points.push(`<li><i class="fas fa-hand-holding-heart" style="color:var(--orange)"></i><span>تحتاج دعماً في البيت: <b>${esc(weakest.subject)}</b> (${weakest.pct}%).</span></li>`);
@@ -540,7 +594,7 @@
         <section class="slide"><article class="card">
             <div class="parent-head">
                 <h2><i class="fas fa-people-roof"></i> لولي الأمر</h2>
-                <p>ملخص شهر ${esc(name)} وملاحظات المعلمين</p>
+                <p>ملخص شهر ${G('ابنكم ', 'ابنتكم ', '')}${esc(name)} وملاحظات المعلمين</p>
             </div>
             <div class="scroll">
                 <ul class="summary">${points.join('')}</ul>
@@ -550,8 +604,64 @@
         </article></section>`;
     }
 
+    /* ---------- بطاقة المواد المقترحة (لولي الأمر) ---------- */
+    // تظهر فقط إن وُجدت مواد غير مسجَّل فيها، وتبني على إنجاز الطفل الفعلي
+    function upsellCard(data, enrolled, subjects) {
+        const missing = CATALOG.filter(c => !enrolled.some(s => c.match.test(s.subject)));
+        if (!missing.length) return '';
+
+        const name = data.student.name || G('البطل', 'البطلة');
+        const first = name.split(' ')[0];
+        const graded = subjects.filter(s => s.pct !== null);
+        const best = graded.length ? graded.reduce((a, b) => b.pct > a.pct ? b : a) : null;
+        const total = subjects.reduce((a, s) => a + s.count, 0);
+
+        const hook = best && best.pct >= 75
+            ? `${esc(first)} ${G('يحقق', 'تحقق', 'يحقق')} <b>${best.pct}%</b> في ${esc(best.subject)} — ${G('مستعد', 'مستعدة', 'جاهز')} لتحدٍّ جديد! 🚀`
+            : total
+                ? `${sessionsText(total)} هذا الشهر — التزام رائع يستحق أن نبني عليه 💪`
+                : `ابدأوا رحلة التعلّم مع جامع بالمادة الأقرب لاهتمام ${esc(first)} 🌱`;
+
+        const have = CATALOG.length - missing.length;
+        const segments = CATALOG.map(c => {
+            const on = !missing.includes(c);
+            return `<span class="seg${on ? ' on' : ''}" style="${on ? `background:${styleFor(c.subject).color}` : ''}" title="${esc(c.subject)}"></span>`;
+        }).join('');
+
+        const offers = missing.map((c, i) => {
+            const st = styleFor(c.subject);
+            const msg = `السلام عليكم، أرغب في تسجيل ${name} (كود ${data.student.code}) في مادة ${c.subject} بمنصة جامع`;
+            const btn = WHATSAPP_NUMBER
+                ? `<a class="offer-btn" href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> احجز حصة تجريبية</a>`
+                : '';
+            return `
+                <div class="offer" style="--i:${i}">
+                    <div class="offer-icon" style="background:linear-gradient(150deg, ${st.color}, ${st.dark})"><i class="fas ${st.icon}"></i></div>
+                    <div class="offer-body"><b>${esc(c.subject)}</b><span>${esc(c.benefit)}</span>${btn}</div>
+                </div>`;
+        }).join('');
+
+        return `
+        <section class="slide"><article class="card">
+            <div class="upsell-head">
+                <h2><i class="fas fa-gift"></i> ${G('وسّعوا رحلة بطلكم', 'وسّعوا رحلة بطلتكم', 'وسّعوا رحلة التعلّم')}</h2>
+                <p>${hook}</p>
+            </div>
+            <div class="scroll">
+                <div class="journey">
+                    <div class="journey-label"><span>رحلة ${esc(first)} في جامع</span><b>${have} من ${CATALOG.length} مواد</b></div>
+                    <div class="segments">${segments}</div>
+                </div>
+                <div class="section-label">مواد ${G('تناسبه', 'تناسبها', 'مقترحة')}</div>
+                <div class="offers">${offers}</div>
+                ${WHATSAPP_NUMBER ? '' : '<div class="empty" style="padding-top:4px">للتسجيل تواصلوا مع إدارة جامع</div>'}
+            </div>
+        </article></section>`;
+    }
+
     /* ---------- العرض والتنقل ---------- */
     function render(data) {
+        GENDER = data.student.gender || '';
         const [m, y] = data.month.split('-').map(Number);
         const monthLabel = MONTHS[m - 1];
         const today = new Date();
@@ -581,7 +691,7 @@
             fullMarks: allGrades.filter(g => g >= GRADE_MAX).length
         };
 
-        document.title = `${data.student.name || 'البطل'} | منصة جامع`;
+        document.title = `${data.student.name || G('البطل', 'البطلة')} | ملف ${G('البطل', 'البطلة')} - منصة جامع`;
         $('month-pill').textContent = `${monthLabel} ${y}`;
         $('month-pill').hidden = false;
 
@@ -589,7 +699,8 @@
         deck.innerHTML =
             heroCard(data, subjects, totals, monthLabel) +
             subjects.map(s => subjectCard(s, ctx)).join('') +
-            parentCard(data, subjects, totals);
+            parentCard(data, subjects, totals) +
+            upsellCard(data, merged, subjects);
 
         setupNav(deck);
         animateIn(deck.querySelector('.slide'));
@@ -724,7 +835,7 @@
     // بيانات تجريبية وهمية للمعاينة فقط: index.html?demo
     const DEMO = {
         ok: true, month: '11-2026',
-        student: { code: '00000.1', name: 'بطل تجريبي' },
+        student: { code: '00000.1', name: 'بطلة تجريبية', gender: 'f' },
         subjects: [
             { subject: 'English', teacher: 'أ. معلم تجريبي', graded: true, sessions: [
                 { d: '2026-11-02', min: 30, grade: 27 }, { d: '2026-11-04', min: 30, grade: 28 }, { d: '2026-11-09', min: 30, grade: 30 },
@@ -732,8 +843,7 @@
             { subject: 'رياضيات', teacher: 'أ. معلمة تجريبية', graded: true, sessions: [
                 { d: '2026-11-03', min: 40, grade: 22 }, { d: '2026-11-10', min: 40, grade: 25 }, { d: '2026-11-17', min: 40, grade: 26 }, { d: '2026-11-24', min: 40, grade: 27 } ] },
             { subject: 'قرآن ولغة عربية', teacher: 'أ. معلم تجريبي', graded: false, sessions: [
-                { d: '2026-11-04', min: 30, grade: null }, { d: '2026-11-09', min: 30, grade: null }, { d: '2026-11-16', min: 30, grade: null }, { d: '2026-11-23', min: 30, grade: null } ] },
-            { subject: 'علوم', teacher: 'أ. معلم تجريبي', graded: false, sessions: [] }
+                { d: '2026-11-04', min: 30, grade: null }, { d: '2026-11-09', min: 30, grade: null }, { d: '2026-11-16', min: 30, grade: null }, { d: '2026-11-23', min: 30, grade: null } ] }
         ],
         notes: [
             { subject: 'English', date: '20/11/2026', fields: [
