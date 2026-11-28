@@ -397,22 +397,67 @@
         .stamp-msg { margin-top: 14px; text-align: center; font-size: 15px; font-weight: 800; color: #5a3d00; line-height: 1.6; }
         .stamp-pending, .stamp-rewards { margin-top: 8px; text-align: center; font-size: 13px; font-weight: 800; color: var(--muted); }
         .stamp-rewards { color: #a16207; }
+        .ref-perks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; position: relative; z-index: 1; }
+        .ref-perks span { background: rgba(255,255,255,.55); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; font-weight: 900; }
+        .ref-perks i { color: var(--orange); }
+
+        /* الدعوة الجاهزة: معاينة الصورة + الكود + زر المشاركة */
+        .invite {
+            margin: 14px 14px 0; padding: 14px; border-radius: 22px; background: #fff;
+            border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(2,70,50,.08);
+        }
+        .invite-row { display: flex; align-items: center; gap: 12px; }
+        .invite-row img {
+            width: 62px; height: 78px; flex: none; object-fit: cover; border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.18); transform: rotate(-5deg); border: 2px solid #fff;
+        }
+        .invite-text b { display: block; font-size: 16px; font-weight: 900; }
+        .invite-text span { display: block; font-size: 13px; color: var(--muted); font-weight: 700; line-height: 1.6; margin-top: 2px; }
         .ref-code {
-            margin: 12px 14px 0; padding: 12px 14px; border-radius: 16px; background: var(--bg);
+            margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: var(--bg);
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
         }
         .ref-code span { display: block; font-size: 12px; color: var(--muted); font-weight: 800; }
-        .ref-code b { font-size: 22px; font-weight: 900; letter-spacing: 1px; color: var(--orange); }
+        .ref-code b { font-size: 20px; font-weight: 900; letter-spacing: .5px; color: var(--orange); }
         .ref-code button { border: 0; background: #fde7df; color: #b3361b; font: inherit; font-weight: 900; font-size: 14px; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
         .ref-share {
-            margin: 12px 14px 0; display: flex; align-items: center; justify-content: center; gap: 8px;
-            background: #25d366; color: #fff; text-decoration: none; font-weight: 900; font-size: 17px;
+            margin-top: 12px; width: 100%; border: 0; font-family: inherit; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            background: #25d366; color: #fff; font-weight: 900; font-size: 17px;
             padding: 13px; border-radius: 16px; box-shadow: 0 6px 16px rgba(37,211,102,.35);
+            animation: breathe 2.4s ease-in-out infinite;
         }
-        .ref-share { width: calc(100% - 28px); border: 0; font-family: inherit; cursor: pointer; }
-        .ref-share:active { transform: scale(.98); }        .ref-steps { list-style: none; margin: 0; padding: 0 14px 16px; display: grid; gap: 8px; }
-        .ref-steps li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
-        .ref-steps li b { width: 28px; height: 28px; flex: none; border-radius: 50%; background: #fde7df; color: #b3361b; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+        .ref-share:active { transform: scale(.98); }
+        .ref-alt { display: block; margin: 10px auto 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 800; color: var(--green); cursor: pointer; }
+
+        /* كيف يعمل: ثلاث خطوات أفقية */
+        .ref-flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 14px 16px; text-align: center; }
+        .flow-step { position: relative; }
+        .flow-step span {
+            width: 46px; height: 46px; margin: 0 auto 6px; border-radius: 50%;
+            background: #fde7df; color: var(--orange); font-size: 19px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .flow-step:not(:last-child)::after {   /* سهم بين الخطوات */
+            content: '←'; position: absolute; top: 12px; left: -10px; color: #e5b9a9; font-weight: 900;
+        }
+        .flow-step b { display: block; font-size: 13px; font-weight: 900; }
+        .flow-step small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; line-height: 1.5; margin-top: 2px; }
+        .more-hint {
+            position: absolute; left: 0; right: 0; bottom: 0; height: 72px; z-index: 4; pointer-events: none;
+            display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px;
+            background: linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.96) 65%);
+            border-radius: 0 0 28px 28px; transition: opacity .35s;
+        }
+        .more-hint.hide { opacity: 0; }
+        .more-hint span {
+            display: flex; align-items: center; gap: 7px; background: var(--ink); color: #fff;
+            font-size: 12.5px; font-weight: 800; padding: 6px 13px; border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.2);
+        }
+        .more-hint i { font-size: 15px; animation: swipeUp 1.3s ease-in-out infinite; }
+        @keyframes swipeUp { 0% { transform: translateY(7px); opacity: .5; } 55% { transform: translateY(-5px); opacity: 1; } 100% { transform: translateY(7px); opacity: .5; } }
+        @keyframes breathe { 0%, 100% { box-shadow: 0 6px 16px rgba(37,211,102,.35); } 50% { box-shadow: 0 6px 26px rgba(37,211,102,.6); } }
 
         .toast {
             position: absolute; bottom: calc(80px + var(--safe-bottom)); left: 50%; transform: translate(-50%, 20px);
@@ -1038,7 +1083,11 @@ ${code} ✅`;
         <section class="slide"><article class="card">
             <div class="ref-head">
                 <h2><i class="fas fa-ticket"></i> بطاقة الترشيح</h2>
-                <p>رشّحوا جامع لمن تحبون، واحصلوا على ${discount} عن كل صديق يسجّل</p>
+                <p>رشّحوا جامع لمن تحبون، واجمعوا المكافآت</p>
+                <div class="ref-perks">
+                    <span><i class="fas fa-tags"></i> ${discount} عن كل صديق</span>
+                    <span><i class="fas fa-gift"></i> شهر مجاني كل ${REFERRAL_GOAL}</span>
+                </div>
             </div>
             <div class="scroll">
                 <div class="stamp-card">
@@ -1048,16 +1097,27 @@ ${code} ✅`;
                     ${pending ? `<div class="stamp-pending"><i class="fas fa-hourglass-half"></i> ${pending === 1 ? 'صديق واحد' : pending === 2 ? 'صديقان' : `${pending} ${unit(pending, 'صديق', 'أصدقاء')}`} قيد التسجيل — ${pending === 1 ? 'يُحتسب فور تسجيله' : 'يُحتسبون فور تسجيلهم'}</div>` : ''}
                     ${rewards ? `<div class="stamp-rewards"><i class="fas fa-trophy"></i> حصلتم على ${rewards === 1 ? 'شهر مجاني' : rewards === 2 ? 'شهرين مجانيين' : `${rewards} ${unit(rewards, 'شهر مجاني', 'أشهر مجانية')}`} حتى الآن</div>` : ''}
                 </div>
-                <div class="ref-code">
-                    <div><span>كود الترشيح الخاص بكم</span><b dir="ltr">${esc(code)}</b></div>
-                    <button type="button" data-copy="${esc(code)}"><i class="fas fa-copy"></i> نسخ</button>
+                <div class="invite">
+                    <div class="invite-row">
+                        <img src="invite-thumb.jpg" alt="صورة الدعوة" loading="lazy">
+                        <div class="invite-text">
+                            <b>💌 دعوتكم جاهزة!</b>
+                            <span>صورة جامع + رسالة تعريفية + كودكم الخاص، تصل لصديقكم بضغطة واحدة</span>
+                        </div>
+                    </div>
+                    <div class="ref-code">
+                        <div><span>كود الترشيح الخاص بكم</span><b dir="ltr">${esc(code)}</b></div>
+                        <button type="button" data-copy="${esc(code)}"><i class="fas fa-copy"></i> نسخ</button>
+                    </div>
+                    <button class="ref-share" type="button" data-share><i class="fab fa-whatsapp"></i> رشّح صديقاً الآن</button>
+                    <button class="ref-alt" type="button" data-copy-invite><i class="fas fa-paper-plane"></i> نسخ نص الدعوة لإرساله بتطبيق آخر</button>
                 </div>
-                <button class="ref-share" type="button" data-share><i class="fab fa-whatsapp"></i> رشّح صديقاً الآن</button>                <div class="section-label">كيف يعمل؟</div>
-                <ol class="ref-steps">
-                    <li><b>1</b><span>أرسلوا الدعوة لصديق من زر واتساب</span></li>
-                    <li><b>2</b><span>يسجّل صديقكم بكود الترشيح، فتحصلون على ${discount}</span></li>
-                    <li><b>3</b><span>كل ${REFERRAL_GOAL} ترشيحات = 🎁 شهر مجاني في مادة تختارونها، ثم تبدأ بطاقة جديدة</span></li>
-                </ol>
+                <div class="section-label">كيف يعمل؟</div>
+                <div class="ref-flow">
+                    <div class="flow-step"><span><i class="fab fa-whatsapp"></i></span><b>أرسلوا الدعوة</b><small>لصديق أو مجموعة</small></div>
+                    <div class="flow-step"><span><i class="fas fa-user-check"></i></span><b>يسجّل صديقكم</b><small>بكودكم: ${discount}</small></div>
+                    <div class="flow-step"><span><i class="fas fa-gift"></i></span><b>كل ${REFERRAL_GOAL} ترشيحات</b><small>شهر مجاني في مادة تختارونها</small></div>
+                </div>
             </div>
         </article></section>`;
     }
@@ -1110,13 +1170,35 @@ ${code} ✅`;
         toast.timer = setTimeout(() => t.classList.remove('show'), ms);
     }
 
-    async function copyText(text) {
+    async function copyText(text, message = 'تم نسخ الكود ✅') {
         try { await navigator.clipboard.writeText(text); }
         catch (e) {
             const ta = Object.assign(document.createElement('textarea'), { value: text });
             document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
         }
-        toast('تم نسخ الكود ✅');
+        toast(message);
+    }
+
+    /* ---------- مؤشر "المزيد بالأسفل": يد تتحرك لأعلى في أسفل البطاقة الطويلة ---------- */
+    // يظهر بعد ثوانٍ قليلة (حتى لا يتداخل مع تلميح السحب الأفقي)، ويختفي نهائياً عند أول تمرير
+    function setupScrollHints(deck) {
+        deck.querySelectorAll('.card').forEach(card => {
+            const sc = card.querySelector('.scroll');
+            if (!sc) return;
+            const hint = document.createElement('div');
+            hint.className = 'more-hint hide';
+            hint.innerHTML = '<span><i class="fas fa-hand-pointer"></i> اسحب لأعلى لرؤية المزيد</span>';
+            card.appendChild(hint);
+            let dismissed = false;
+            const check = () => {
+                if (sc.scrollTop > 30) dismissed = true;
+                const more = sc.scrollHeight - sc.clientHeight - sc.scrollTop > 30;
+                hint.classList.toggle('hide', dismissed || !more);
+            };
+            sc.addEventListener('scroll', check, { passive: true });
+            window.addEventListener('resize', check);
+            setTimeout(check, 4800);
+        });
     }
 
     /* ---------- العرض والتنقل ---------- */
@@ -1164,6 +1246,8 @@ ${code} ✅`;
 
         deck.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy)));
         deck.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', shareReferral));
+        deck.querySelectorAll('[data-copy-invite]').forEach(b => b.addEventListener('click', () => copyText(REFERRAL_SHARE.text, 'تم نسخ رسالة الدعوة ✅ — الصقها في أي تطبيق')));
+        setupScrollHints(deck);
         setupPhoto(data.student.code);
         setupNav(deck);
         animateIn(deck.querySelector('.slide'));
@@ -1171,7 +1255,8 @@ ${code} ✅`;
         $('loading').hidden = true;
         $('bottombar').hidden = false;
         if (subjects.length) showHint();
-        if (totals.pct !== null && totals.pct >= 90) setTimeout(celebrate, 700);
+        // قصاصات احتفالية عند كل فتح للكارت، وأكثف للمتفوقين (90% فأكثر)
+        setTimeout(() => celebrate(totals.pct !== null && totals.pct >= 90 ? 90 : 45), 700);
     }
 
     function setupNav(deck) {
@@ -1237,9 +1322,9 @@ ${code} ✅`;
     }
     function hideHint() { $('swipe-hint').classList.add('hide'); }
 
-    function celebrate() {
+    function celebrate(count = 60) {
         const colors = ['#f5b400', '#00b860', '#d9411e', '#2563eb', '#7c3aed'];
-        for (let i = 0; i < 60; i++) {
+        for (let i = 0; i < count; i++) {
             const c = document.createElement('div');
             c.className = 'confetti';
             c.style.left = Math.random() * 100 + 'vw';
