@@ -500,11 +500,9 @@
 
     const referralCode = (family, student) => `#${student.latin || latinFirstName(student.name)}_${family}`;
 
-    // رسالة الدعوة كما اعتمدتها الإدارة؛ رابط واتساب يحمل الكود حتى يصل مع أول رسالة من الصديق
+    // رسالة الدعوة كما اعتمدتها الإدارة حرفياً؛ يتغير فيها كود الخصم فقط
     function referralMessage(code) {
-        const toAdmin = `السلام عليكم، أرغب في الاشتراك في منصة جامع 🌱\nكود الخصم: ${code}`;
-        // api.whatsapp.com بدل wa.me: روابط wa.me تُفسد الإيموجي في النص
-        const link = WHATSAPP_NUMBER ? `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(toAdmin)}` : '';
+        const link = WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}` : '';
         return `السلام عليكم 🌷
 حبيت أشاركك منصة جربتها مع أولادي وفرقت معي بجد 👇
 
