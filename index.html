@@ -1180,25 +1180,67 @@ ${code} ✅`;
     }
 
     /* ---------- مؤشر "المزيد بالأسفل": يد تتحرك لأعلى في أسفل البطاقة الطويلة ---------- */
-    // يظهر بعد ثوانٍ قليلة (حتى لا يتداخل مع تلميح السحب الأفقي)، ويختفي نهائياً عند أول تمرير
+    // عند أول ظهور للبطاقة: تظهر اليد ويُرفع المحتوى قليلاً ثم يعود (مرة واحدة)، كأن اليد هي التي رفعته.
+    // الإشارة تختفي نهائياً عند أول تمرير من ولي الأمر.
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // تمرير ناعم بخطوات يدوية (أوثق من behavior: 'smooth' في بعض المتصفحات)
+    function glide(el, from, to, ms) {
+        const start = performance.now();
+        const step = now => {
+            const p = Math.max(0, Math.min(1, (now - start) / ms));
+            const ease = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+            el.scrollTop = from + (to - from) * ease;
+            if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    }
+
     function setupScrollHints(deck) {
-        deck.querySelectorAll('.card').forEach(card => {
+        const peekers = [];
+        deck.querySelectorAll('.card').forEach((card, index) => {
             const sc = card.querySelector('.scroll');
             if (!sc) return;
             const hint = document.createElement('div');
             hint.className = 'more-hint hide';
             hint.innerHTML = '<span><i class="fas fa-hand-pointer"></i> اسحب لأعلى لرؤية المزيد</span>';
             card.appendChild(hint);
-            let dismissed = false;
+
+            let dismissed = false, peeking = false, peeked = false;
+            const hasMore = () => sc.scrollHeight - sc.clientHeight - sc.scrollTop > 30;
             const check = () => {
-                if (sc.scrollTop > 30) dismissed = true;
-                const more = sc.scrollHeight - sc.clientHeight - sc.scrollTop > 30;
-                hint.classList.toggle('hide', dismissed || !more);
+                if (!peeking && sc.scrollTop > 30) dismissed = true;
+                hint.classList.toggle('hide', dismissed || (!peeking && !hasMore()));
             };
+
+            // رفعة تجريبية: يصعد المحتوى ثم يعود لمكانه
+            const peek = () => {
+                if (peeked || dismissed || !hasMore()) return;
+                peeked = true;
+                hint.classList.remove('hide');
+                if (reduceMotion) return;
+                peeking = true;
+                const lift = Math.min(110, sc.scrollHeight - sc.clientHeight);
+                setTimeout(() => glide(sc, 0, lift, 650), 350);
+                setTimeout(() => glide(sc, lift, 0, 650), 1250);
+                setTimeout(() => { peeking = false; check(); }, 2100);
+            };
+
             sc.addEventListener('scroll', check, { passive: true });
             window.addEventListener('resize', check);
-            setTimeout(check, 4800);
+            peekers[index] = peek;
         });
+
+        // البطاقة الأولى بعد انتهاء تلميح السحب الأفقي، وكل بطاقة أخرى بعد أن يستقر السحب عليها
+        setTimeout(() => peekers[0] && peekers[0](), 4800);
+        let settle;
+        deck.addEventListener('scroll', () => {
+            clearTimeout(settle);
+            settle = setTimeout(() => {
+                const i = Math.round(Math.abs(deck.scrollLeft) / deck.clientWidth);
+                if (peekers[i]) setTimeout(peekers[i], 500);
+            }, 200);
+        }, { passive: true });
     }
 
     /* ---------- العرض والتنقل ---------- */
