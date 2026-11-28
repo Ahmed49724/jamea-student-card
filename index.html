@@ -126,6 +126,21 @@
             font-size: 34px; font-weight: 900;
             box-shadow: 0 0 0 5px rgba(255,255,255,.22);
         }
+        .avatar-wrap { position: relative; width: fit-content; margin: 0 auto 8px; }
+        .avatar-wrap .avatar { margin: 0; border: 0; padding: 0; cursor: pointer; font-family: inherit; overflow: hidden; }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .avatar img[hidden], .avatar span[hidden] { display: none; }
+        .avatar-badge {
+            position: absolute; bottom: -2px; left: -4px; width: 28px; height: 28px; border-radius: 50%;
+            background: var(--orange); color: #fff; font-size: 13px; pointer-events: none;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px var(--green-dark);
+        }
+        .avatar-remove {
+            position: absolute; top: -4px; left: -4px; width: 24px; height: 24px; border-radius: 50%;
+            border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .avatar-remove[hidden] { display: none; }
         .hero-name { font-size: 23px; font-weight: 900; margin: 0; line-height: 1.25; }
         .hero-sub { display: flex; justify-content: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
         .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 999px; font-size: 13px; font-weight: 800; }
@@ -278,6 +293,68 @@
         }
         .offer-btn:active { transform: scale(.96); }
 
+        /* ===== بطاقة الترشيح ===== */
+        .ref-head {
+            flex: none; color: #fff; padding: 20px 18px 18px;
+            background:
+                radial-gradient(circle, rgba(255,255,255,.14) 1.5px, transparent 2px) 0 0 / 20px 20px,
+                linear-gradient(150deg, #7c3aed, #4c1d95);
+        }
+        .ref-head h2 { margin: 0; font-size: 22px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+        .ref-head h2 i { color: var(--gold); }
+        .ref-head p { margin: 8px 0 0; font-size: 15px; font-weight: 700; line-height: 1.6; }
+        .stamp-card {
+            margin: 14px 14px 0; padding: 16px; border-radius: 22px;
+            background: linear-gradient(145deg, #fffbea, #fff4d6);
+            border: 2px dashed #f5c542;
+        }
+        .stamp-top { display: flex; justify-content: space-between; font-weight: 900; font-size: 15px; margin-bottom: 12px; color: #7a5700; }
+        .stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; justify-items: center; }
+        .stamp {
+            width: 100%; max-width: 52px; aspect-ratio: 1; border-radius: 50%;
+            border: 2px dashed #e5c76b; color: #e2c97a; background: #fff;
+            display: flex; align-items: center; justify-content: center; font-size: 17px;
+        }
+        .stamp.on {
+            border: 0; color: #fff;
+            background: radial-gradient(circle at 35% 30%, #ffd54a, #f59e0b);
+            box-shadow: 0 4px 10px rgba(245,158,11,.4);
+            transform: rotate(calc(var(--i) * 17deg - 20deg));
+            animation: stampIn .5s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(var(--i) * 90ms);
+        }
+        .stamp.next { border-color: #7c3aed; color: #7c3aed; animation: pulse 1.6s ease-in-out infinite; }
+        .stamp-msg { margin-top: 14px; text-align: center; font-size: 15px; font-weight: 800; color: #5a3d00; line-height: 1.6; }
+        .stamp-pending, .stamp-rewards { margin-top: 8px; text-align: center; font-size: 13px; font-weight: 800; color: var(--muted); }
+        .stamp-rewards { color: #a16207; }
+        .ref-code {
+            margin: 12px 14px 0; padding: 12px 14px; border-radius: 16px; background: var(--bg);
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .ref-code span { display: block; font-size: 12px; color: var(--muted); font-weight: 800; }
+        .ref-code b { font-size: 22px; font-weight: 900; letter-spacing: 1px; color: #4c1d95; }
+        .ref-code button { border: 0; background: #ede9fe; color: #5b21b6; font: inherit; font-weight: 900; font-size: 14px; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+        .ref-share {
+            margin: 12px 14px 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+            background: #25d366; color: #fff; text-decoration: none; font-weight: 900; font-size: 17px;
+            padding: 13px; border-radius: 16px; box-shadow: 0 6px 16px rgba(37,211,102,.35);
+        }
+        .ref-share { width: calc(100% - 28px); border: 0; font-family: inherit; cursor: pointer; }
+        .ref-share:active { transform: scale(.98); }
+        .ref-save { display: block; text-align: center; margin: 8px 14px 0; font-size: 14px; font-weight: 800; color: var(--green); text-decoration: none; }
+        .ref-steps { list-style: none; margin: 0; padding: 0 14px 16px; display: grid; gap: 8px; }
+        .ref-steps li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+        .ref-steps li b { width: 28px; height: 28px; flex: none; border-radius: 50%; background: #ede9fe; color: #5b21b6; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+
+        .toast {
+            position: absolute; bottom: calc(80px + var(--safe-bottom)); left: 50%; transform: translate(-50%, 20px);
+            background: var(--ink); color: #fff; font-weight: 800; font-size: 14px;
+            padding: 9px 18px; border-radius: 999px; z-index: 50; opacity: 0; pointer-events: none;
+            transition: opacity .25s, transform .25s;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        @keyframes stampIn { from { transform: scale(2.2) rotate(-30deg); opacity: 0; } }
+        @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(124,58,237,.35); } 50% { box-shadow: 0 0 0 8px rgba(124,58,237,0); } }
+
         /* ===== حالات ===== */
         .overlay { position: absolute; inset: 0; z-index: 30; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 28px; text-align: center; }
         .overlay[hidden] { display: none; }
@@ -336,6 +413,7 @@
         <button class="nav-btn" id="next" type="button" aria-label="التالي"><i class="fas fa-chevron-left"></i></button>
     </nav>
 
+    <div class="toast" id="toast" role="status"></div>
     <div class="swipe-hint" id="swipe-hint" hidden><i class="fas fa-hand-pointer"></i> اسحب لترى كل مادة</div>
 
     <div class="overlay" id="loading">
@@ -357,7 +435,7 @@
 
     // رقم واتساب الإدارة لطلبات تسجيل مواد جديدة (بالصيغة الدولية بدون + أو أصفار، مثل 9665XXXXXXXX)
     // إذا تُرك فارغاً تظهر بطاقة المواد المقترحة بدون زر واتساب
-    const WHATSAPP_NUMBER = '';
+    const WHATSAPP_NUMBER = '201149169744';
 
     // المواد التي تقدمها جامع، وفائدة كل مادة كما تظهر لولي الأمر
     const CATALOG = [
@@ -367,6 +445,134 @@
         { subject: 'قرآن',     match: /قرآن|قران/,               benefit: 'حفظ وتجويد بأسلوب محبّب للطفل' },
         { subject: 'علوم',     match: /علوم|science/i,           benefit: 'تجارب واكتشاف يغذّي الفضول' }
     ];
+
+    // برنامج الترشيح: كل ترشيح ناجح = خصم، وكل REFERRAL_GOAL ترشيحات = شهر مجاني في مادة لأحد الأبطال
+    const REFERRAL_GOAL = 10;
+    const REFERRAL_DISCOUNT = '';   // قيمة الخصم لكل ترشيح كما تظهر لولي الأمر، مثل '10%' أو '100 جنيه' — فارغ = "خصم من مصروفات الشهر"
+    const REFERRAL_IMAGE = 'image.png';      // صورة الدعوة التي تُرسل مع الرسالة
+
+    /* كود الخصم: الاسم الأول بالإنجليزي + كود العائلة، مثل #khaled_39001
+       الأولوية للاسم المكتوب يدوياً في تبويب "الجنس" (العمود E)، ثم القاموس، ثم تحويل حرفي */
+    const NAME_LATIN = {
+        'محمد': 'mohammed', 'احمد': 'ahmed', 'خالد': 'khaled', 'عبدالله': 'abdullah', 'عبدالرحمن': 'abdulrahman',
+        'عبدالعزيز': 'abdulaziz', 'عبدالملك': 'abdulmalik', 'عبدالاله': 'abdulelah', 'عبدالمجيد': 'abdulmajeed',
+        'فهد': 'fahad', 'فيصل': 'faisal', 'سعد': 'saad', 'سعود': 'saud', 'سلطان': 'sultan', 'ناصر': 'nasser',
+        'تركي': 'turki', 'بندر': 'bandar', 'نايف': 'naif', 'ماجد': 'majed', 'مشاري': 'mishari', 'يوسف': 'yousef',
+        'ابراهيم': 'ibrahim', 'اسماعيل': 'ismail', 'عمر': 'omar', 'عثمان': 'othman', 'علي': 'ali', 'حسن': 'hassan',
+        'حسين': 'hussain', 'حمزه': 'hamza', 'زياد': 'ziyad', 'زايد': 'zayed', 'رسلان': 'raslan', 'اياد': 'eyad',
+        'ظافر': 'dhafer', 'سيف': 'saif', 'راكان': 'rakan', 'مؤيد': 'moayad', 'ريان': 'rayan', 'ياسين': 'yassin',
+        'يزن': 'yazan', 'ادم': 'adam', 'نواف': 'nawaf', 'سلمان': 'salman', 'مالك': 'malek', 'مهند': 'mohanad',
+        'انس': 'anas', 'معاذ': 'moaz', 'بدر': 'badr', 'طلال': 'talal', 'وليد': 'waleed', 'هشام': 'hisham',
+        'ثامر': 'thamer', 'حمد': 'hamad', 'صالح': 'saleh', 'منصور': 'mansour', 'مازن': 'mazen', 'كريم': 'kareem',
+        'تميم': 'tamim', 'عبدالرحيم': 'abdulrahim', 'مصطفي': 'mustafa', 'محمود': 'mahmoud', 'ابوبكر': 'abubakr',
+        'جود': 'joud', 'مريم': 'maryam', 'زينب': 'zainab', 'رغد': 'raghad', 'ساره': 'sarah', 'نوره': 'noura',
+        'نور': 'nour', 'هند': 'hind', 'ريم': 'reem', 'دانه': 'dana', 'غني': 'ghana', 'رند': 'rand', 'اسماء': 'asma',
+        'بشاير': 'bashayer', 'وصايف': 'wasayef', 'لمي': 'lama', 'لما': 'lama', 'رهف': 'rahaf', 'شهد': 'shahad',
+        'لين': 'leen', 'ليان': 'layan', 'ريتاج': 'retaj', 'جني': 'jana', 'جوري': 'jouri', 'ملك': 'malak',
+        'تالا': 'tala', 'ديما': 'dima', 'رزان': 'razan', 'روان': 'rawan', 'سلمي': 'salma', 'سما': 'sama',
+        'شوق': 'shouq', 'فرح': 'farah', 'لجين': 'lujain', 'مها': 'maha', 'ميار': 'mayar', 'نوف': 'nouf',
+        'هيا': 'haya', 'وعد': 'waad', 'يارا': 'yara', 'زهره': 'zahra', 'رويده': 'rowaida', 'دره': 'dorra',
+        'براءه': 'baraa', 'ندي': 'nada', 'صباح': 'sabah', 'نهاد': 'nihad', 'ايلان': 'elan', 'اروي': 'arwa',
+        'حلا': 'hala', 'الاء': 'alaa', 'بتول': 'batool', 'خديجه': 'khadija', 'عائشه': 'aisha', 'فاطمه': 'fatima',
+        'حور': 'hoor', 'العنود': 'alanoud', 'الجوهره': 'aljohara', 'منيره': 'munira', 'مشاعل': 'mashael',
+        'لولوه': 'lulwa', 'غلا': 'ghala', 'جمانه': 'jumana', 'حصه': 'hessa', 'عبير': 'abeer', 'ام': 'om'
+    };
+    const LETTERS = { 'ا': 'a', 'ب': 'b', 'ت': 't', 'ث': 'th', 'ج': 'j', 'ح': 'h', 'خ': 'kh', 'د': 'd', 'ذ': 'th',
+        'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'sh', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': 'a', 'غ': 'gh',
+        'ف': 'f', 'ق': 'q', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'ء': '', 'ئ': 'e', 'ؤ': 'o' };
+
+    const normalizeArabic = s => String(s || '')
+        .replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
+
+    function latinFirstName(name) {
+        const words = normalizeArabic(name).split(/\s+/);
+        const first = words[0] === 'عبد' && words[1] ? 'عبد' + words[1] : (words[0] || '');
+        if (NAME_LATIN[first]) return NAME_LATIN[first];
+        let out = '';
+        [...first].forEach((ch, i) => {
+            if (ch === 'و') out += i === 0 ? 'w' : 'o';
+            else if (ch === 'ي') out += i === 0 ? 'y' : 'i';
+            else if (ch === 'ه' && i === first.length - 1 && i > 0) out += 'a';
+            else out += LETTERS[ch] ?? '';
+        });
+        return out.replace(/[^a-z]/g, '') || 'jamea';
+    }
+
+    const referralCode = (family, student) => `#${student.latin || latinFirstName(student.name)}_${family}`;
+
+    // رسالة الدعوة كما اعتمدتها الإدارة؛ رابط واتساب يحمل الكود حتى يصل مع أول رسالة من الصديق
+    function referralMessage(code) {
+        const toAdmin = `السلام عليكم، أرغب في الاشتراك في منصة جامع 🌱\nكود الخصم: ${code}`;
+        // api.whatsapp.com بدل wa.me: روابط wa.me تُفسد الإيموجي في النص
+        const link = WHATSAPP_NUMBER ? `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(toAdmin)}` : '';
+        return `السلام عليكم 🌷
+حبيت أشاركك منصة جربتها مع أولادي وفرقت معي بجد 👇
+
+منصة جَامِع 🌱 | بوصلتك لتعليم مرن ومتكامل
+تعليم فردي (معلم لطفل واحد) من الروضة حتى ثالث متوسط
+⭐️ أكثر من 100 أسرة تثق في جامع وتعلّم أطفالها معهم
+
+✨ ليش تختارين جامع؟ لأن جامع تقدّم لك:
+* نموذج تحليل شخصية لطفلك قبل ما نبدأ
+* مرشد تنمية يقيس تقدمه كل شهر
+* قسم تطوير لو يعاني من تشتت أو أي صعوبة
+* مناهج بألعاب وأنشطة تخليه يحب الحصة
+* مواعيد مرنة، والدفع مؤخّر مو مقدّم
+* خصم خاص للإخوة، نخفّف عنك ونوفّر عليك
+
+📚 القرآن · العربي · الرياضيات · الإنجليزي · العلوم، بباقات لمادة وحدة أو شاملة
+
+🎁 هدية لك كمشتركة جديدة:
+✅ حصة تجريبية مجانية بنتيجة فورية لمستوى طفلك
+✅ تحليل نمط شخصية مجاني لطفلك
+✅ خصم خاص لك على أي باقة تختارينها
+
+💡 جامع مو بس دروس.. تعرف طفلك، وتتابعه كل شهر، وتبني شخصيته مع دراسته.
+جَامِع 🌱 نبني عقلًا، ونفسًا، وسلوكًا لطفل يصنع مستقبله بنفسه 🧠🤍🧩
+
+تواصلي معهم الحين
+${link}
+واستخدمي كود الخصم 👇
+${code} ✅`;
+    }
+
+    // المشاركة: الصورة + الرسالة معاً عبر قائمة مشاركة الهاتف.
+    // إن لم يدعمها الجهاز (مثل الكمبيوتر): تُحمَّل الصورة ويُفتح واتساب بالرسالة ليرفقها ولي الأمر.
+    // الصورة تُجهَّز فقط عند ظهور بطاقة الترشيح، فلا تُبطئ فتح الكارت.
+    const REFERRAL_SHARE = { text: '', file: null, loading: false };
+    function prepareReferralImage() {
+        if (REFERRAL_SHARE.file || REFERRAL_SHARE.loading) return;
+        REFERRAL_SHARE.loading = true;
+        fetch(REFERRAL_IMAGE)
+            .then(r => r.ok ? r.blob() : null)
+            .then(b => { if (b) REFERRAL_SHARE.file = new File([b], 'jamea.png', { type: 'image/png' }); })
+            .catch(() => {})
+            .finally(() => { REFERRAL_SHARE.loading = false; });
+    }
+
+    async function shareReferral() {
+        const { text, file } = REFERRAL_SHARE;
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+            // بعض نسخ واتساب تُسقط النص مع الصورة، فنسخه احتياطاً ليلصقه ولي الأمر
+            try { await navigator.clipboard.writeText(text); } catch (e) {}
+            try { await navigator.share({ files: [file], text }); return; }
+            catch (e) { if (e.name === 'AbortError') return; }
+        }
+        // الكمبيوتر: ننسخ الصورة ليلصقها ولي الأمر (Ctrl+V) في المحادثة فيصبح النص تعليقاً عليها،
+        // وإن تعذّر النسخ نحمّلها كملف
+        let copied = false;
+        if (file && navigator.clipboard && window.ClipboardItem) {
+            try { await navigator.clipboard.write([new ClipboardItem({ [file.type]: file })]); copied = true; } catch (e) {}
+        }
+        if (copied) {
+            toast('📋 الصورة منسوخة — اضغط Ctrl+V داخل المحادثة لإرفاقها', 7000);
+        } else {
+            const a = Object.assign(document.createElement('a'), { href: REFERRAL_IMAGE, download: 'jamea.png' });
+            document.body.appendChild(a); a.click(); a.remove();
+            toast('حمّلنا صورة الدعوة — أرفقها مع الرسالة في واتساب 📎', 7000);
+        }
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    }
 
     // الصياغة حسب الجنس: G(للبطل, للبطلة, محايد إن لم يُحدَّد الجنس)
     let GENDER = '';
@@ -457,7 +663,15 @@
         return `
         <section class="slide"><article class="card">
             <div class="hero-top">
-                <div class="avatar">${esc(first.charAt(0))}</div>
+                <div class="avatar-wrap">
+                    <button class="avatar" type="button" id="avatar-btn" aria-label="إضافة صورة ${G('البطل', 'البطلة')}">
+                        <span id="avatar-letter">${esc(first.charAt(0))}</span>
+                        <img id="avatar-img" alt="" hidden>
+                    </button>
+                    <span class="avatar-badge" aria-hidden="true"><i class="fas fa-camera"></i></span>
+                    <button class="avatar-remove" type="button" id="avatar-remove" aria-label="حذف الصورة" hidden><i class="fas fa-xmark"></i></button>
+                    <input type="file" id="avatar-input" accept="image/*" hidden>
+                </div>
                 <h1 class="hero-name">${esc(name)}</h1>
                 <div class="hero-sub">
                     ${heroChip}
@@ -659,6 +873,118 @@
         </article></section>`;
     }
 
+    /* ---------- بطاقة الترشيح (لولي الأمر، على مستوى العائلة) ---------- */
+    function referralCard(data) {
+        const ref = data.referral || { family: (String(data.student.code).match(/\d+/) || [''])[0], confirmed: 0, pending: 0 };
+        const code = referralCode(ref.family, data.student);
+        const confirmed = ref.confirmed || 0, pending = ref.pending || 0;
+        const rewards = Math.floor(confirmed / REFERRAL_GOAL);
+        const filled = confirmed === 0 ? 0 : (confirmed % REFERRAL_GOAL || REFERRAL_GOAL);
+        const remaining = REFERRAL_GOAL - filled;
+        const discount = REFERRAL_DISCOUNT ? `خصم ${REFERRAL_DISCOUNT}` : 'خصم من مصروفات الشهر';
+        const countRef = n => n === 1 ? 'ترشيح واحد' : n === 2 ? 'ترشيحان' : `${n} ${unit(n, 'ترشيح', 'ترشيحات')}`;
+
+        const stamps = Array.from({ length: REFERRAL_GOAL }, (_, i) => {
+            const on = i < filled;
+            const next = i === filled && filled < REFERRAL_GOAL;
+            const last = i === REFERRAL_GOAL - 1;
+            return `<span class="stamp${on ? ' on' : ''}${next ? ' next' : ''}" style="--i:${i}">
+                <i class="fas ${on ? 'fa-star' : last ? 'fa-gift' : 'fa-user-plus'}"></i></span>`;
+        }).join('');
+
+        const status = filled >= REFERRAL_GOAL
+            ? '🎉 أكملتم البطاقة! تواصلوا مع الإدارة لاستلام <b>الشهر المجاني</b>'
+            : `باقي <b>${countRef(remaining)}</b> على 🎁 <b>شهر مجاني</b> في مادة لأحد أبطالكم`;
+
+        REFERRAL_SHARE.text = referralMessage(code);
+
+        return `
+        <section class="slide"><article class="card">
+            <div class="ref-head">
+                <h2><i class="fas fa-ticket"></i> بطاقة الترشيح</h2>
+                <p>رشّحوا جامع لمن تحبون، واحصلوا على ${discount} عن كل صديق يسجّل</p>
+            </div>
+            <div class="scroll">
+                <div class="stamp-card">
+                    <div class="stamp-top"><span>أختامكم</span><b>${filled} / ${REFERRAL_GOAL}</b></div>
+                    <div class="stamps">${stamps}</div>
+                    <div class="stamp-msg">${status}</div>
+                    ${pending ? `<div class="stamp-pending"><i class="fas fa-hourglass-half"></i> ${pending === 1 ? 'صديق واحد' : pending === 2 ? 'صديقان' : `${pending} ${unit(pending, 'صديق', 'أصدقاء')}`} قيد التسجيل — ${pending === 1 ? 'يُحتسب فور تسجيله' : 'يُحتسبون فور تسجيلهم'}</div>` : ''}
+                    ${rewards ? `<div class="stamp-rewards"><i class="fas fa-trophy"></i> حصلتم على ${rewards === 1 ? 'شهر مجاني' : rewards === 2 ? 'شهرين مجانيين' : `${rewards} ${unit(rewards, 'شهر مجاني', 'أشهر مجانية')}`} حتى الآن</div>` : ''}
+                </div>
+                <div class="ref-code">
+                    <div><span>كود الترشيح الخاص بكم</span><b dir="ltr">${esc(code)}</b></div>
+                    <button type="button" data-copy="${esc(code)}"><i class="fas fa-copy"></i> نسخ</button>
+                </div>
+                <button class="ref-share" type="button" data-share><i class="fab fa-whatsapp"></i> رشّح صديقاً الآن</button>
+                <a class="ref-save" href="${REFERRAL_IMAGE}" download="jamea.png"><i class="fas fa-download"></i> حفظ صورة الدعوة</a>
+                <div class="section-label">كيف يعمل؟</div>
+                <ol class="ref-steps">
+                    <li><b>1</b><span>أرسلوا الدعوة لصديق من زر واتساب</span></li>
+                    <li><b>2</b><span>يسجّل صديقكم بكود الترشيح، فتحصلون على ${discount}</span></li>
+                    <li><b>3</b><span>كل ${REFERRAL_GOAL} ترشيحات = 🎁 شهر مجاني في مادة لأحد أبطالكم، ثم تبدأ بطاقة جديدة</span></li>
+                </ol>
+            </div>
+        </article></section>`;
+    }
+
+    /* ---------- صورة الطفل: تُحفظ على هاتف ولي الأمر فقط (لا تُرفع لأي خادم) ---------- */
+    function setupPhoto(code) {
+        const key = `jamea-photo:${code}`;
+        const img = $('avatar-img'), letter = $('avatar-letter'), remove = $('avatar-remove'), input = $('avatar-input');
+        if (!img) return;
+
+        const show = src => {
+            img.hidden = !src; letter.hidden = !!src; remove.hidden = !src;
+            if (src) img.src = src; else img.removeAttribute('src');
+        };
+        try { show(localStorage.getItem(key)); } catch (e) {}
+
+        $('avatar-btn').addEventListener('click', () => input.click());
+        remove.addEventListener('click', () => {
+            try { localStorage.removeItem(key); } catch (e) {}
+            show(null);
+        });
+        input.addEventListener('change', () => {
+            const file = input.files && input.files[0];
+            input.value = '';
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const source = new Image();
+                source.onload = () => {
+                    // قصّ مربع من المنتصف وتصغيره إلى 256px حتى يبقى خفيفاً
+                    const size = 256, side = Math.min(source.width, source.height);
+                    const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size });
+                    canvas.getContext('2d').drawImage(source, (source.width - side) / 2, (source.height - side) / 2, side, side, 0, 0, size, size);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                    show(dataUrl);
+                    try { localStorage.setItem(key, dataUrl); toast('تم حفظ الصورة على هذا الجهاز ✅'); }
+                    catch (e) { toast('تعذّر حفظ الصورة على هذا الجهاز'); }
+                };
+                source.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function toast(text, ms = 2500) {
+        const t = $('toast');
+        t.textContent = text;
+        t.classList.add('show');
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => t.classList.remove('show'), ms);
+    }
+
+    async function copyText(text) {
+        try { await navigator.clipboard.writeText(text); }
+        catch (e) {
+            const ta = Object.assign(document.createElement('textarea'), { value: text });
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        }
+        toast('تم نسخ الكود ✅');
+    }
+
     /* ---------- العرض والتنقل ---------- */
     function render(data) {
         GENDER = data.student.gender || '';
@@ -700,8 +1026,12 @@
             heroCard(data, subjects, totals, monthLabel) +
             subjects.map(s => subjectCard(s, ctx)).join('') +
             parentCard(data, subjects, totals) +
+            referralCard(data) +
             upsellCard(data, merged, subjects);
 
+        deck.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy)));
+        deck.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', shareReferral));
+        setupPhoto(data.student.code);
         setupNav(deck);
         animateIn(deck.querySelector('.slide'));
 
@@ -748,6 +1078,7 @@
     function animateIn(slide) {
         if (!slide || slide.dataset.shown) return;
         slide.dataset.shown = '1';
+        if (slide.querySelector('[data-share]')) prepareReferralImage();
         requestAnimationFrame(() => {
             slide.querySelectorAll('.fill[data-offset]').forEach(c => { c.style.strokeDashoffset = c.dataset.offset; });
             slide.querySelectorAll('.col[data-h]').forEach(c => { c.style.height = c.dataset.h + 'px'; });
@@ -836,6 +1167,7 @@
     const DEMO = {
         ok: true, month: '11-2026',
         student: { code: '00000.1', name: 'بطلة تجريبية', gender: 'f' },
+        referral: { family: '00000', confirmed: 7, pending: 2 },
         subjects: [
             { subject: 'English', teacher: 'أ. معلم تجريبي', graded: true, sessions: [
                 { d: '2026-11-02', min: 30, grade: 27 }, { d: '2026-11-04', min: 30, grade: 28 }, { d: '2026-11-09', min: 30, grade: 30 },
