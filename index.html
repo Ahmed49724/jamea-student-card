@@ -209,19 +209,24 @@
         @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
         .section-label { font-size: 14px; font-weight: 800; color: var(--muted); margin: 12px 16px 8px; flex: none; }
-        .subject-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 14px 14px; }
+        /* مربعات مضغوطة: الاسم والمعلم يميناً، والدرجة بجانبهما يساراً في نفس السطر */
+        .subject-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px 14px; }
         .subject-tile {
             border: 0; text-align: right; cursor: pointer; font: inherit; color: #fff;
-            border-radius: 18px; padding: 12px; min-height: 84px;
-            display: flex; flex-direction: column; justify-content: space-between;
+            border-radius: 14px; padding: 8px 10px; min-height: 52px;
+            display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px;
             position: relative; overflow: hidden;
             transition: transform .15s;
         }
         .subject-tile:active { transform: scale(.96); }
-        .subject-tile i.bg { position: absolute; left: -8px; bottom: -10px; font-size: 54px; opacity: .2; }
-        .subject-tile strong { font-size: 15px; font-weight: 900; line-height: 1.3; }
-        .subject-tile small { font-size: 13px; font-weight: 700; opacity: .95; }
-        .tile-teacher { display: block; font-size: 12px; font-weight: 700; opacity: .85; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .subject-tile i.bg { position: absolute; left: -6px; bottom: -8px; font-size: 34px; opacity: .15; }
+        .subject-tile strong { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 900; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; }
+        .subject-tile small {
+            flex: none; position: relative; font-size: 12px; font-weight: 900; white-space: nowrap;
+            background: rgba(255,255,255,.22); padding: 3px 7px; border-radius: 999px;
+        }
+        .subject-tile small .fa-star { color: #ffe27a; }
+        .tile-teacher { display: block; font-size: 11px; font-weight: 700; opacity: .85; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* ===== بطاقة المادة ===== */
         .subj-head { flex: none; color: #fff; padding: 16px 18px 14px; display: flex; align-items: center; gap: 12px; }
@@ -315,16 +320,13 @@
         /* ===== المواد المقترحة داخل البطاقة الأولى ===== */
         .grid-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .journey-count { color: var(--green); font-weight: 900; }
-        .grid-sub { grid-column: 1 / -1; font-size: 14px; font-weight: 800; color: var(--orange); margin-top: 4px; }
+        .grid-sub { grid-column: 1 / -1; font-size: 13px; font-weight: 800; color: var(--orange); margin-top: 2px; }
         .subject-tile.suggest {
             background: #fff; border: 2px dashed var(--tc); color: var(--tc); text-decoration: none;
         }
-        .subject-tile.suggest i.bg { opacity: .12; }
-        .subject-tile.suggest .tile-teacher { color: var(--muted); white-space: normal; }
-        .subject-tile.suggest small {
-            align-self: flex-start; background: #25d366; color: #fff;
-            padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; margin-top: 6px;
-        }
+        .subject-tile.suggest i.bg { opacity: .1; }
+        .subject-tile.suggest .tile-teacher { color: var(--muted); }
+        .subject-tile.suggest small { background: #25d366; color: #fff; }
 
         /* ===== بطاقة الترشيح ===== */
         .ref-head {
@@ -877,7 +879,7 @@ ${code} ✅`;
             const inner = `
                 <i class="fas ${st.icon} bg"></i>
                 <strong>${esc(c.subject)}<span class="tile-teacher">${esc(c.benefit)}</span></strong>
-                <small><i class="fas fa-plus"></i> احجز حصة تجريبية</small>`;
+                <small><i class="fas fa-plus"></i> احجز</small>`;
             return WHATSAPP_NUMBER
                 ? `<a class="subject-tile suggest" style="--tc:${st.color}" href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${inner}</a>`
                 : `<div class="subject-tile suggest" style="--tc:${st.color}">${inner}</div>`;
@@ -904,7 +906,7 @@ ${code} ✅`;
     // شريط ذهبي في البطاقة الأولى يجذب ولي الأمر إلى بطاقة الترشيح
     function referralTeaser(data, slideIndex) {
         const r = referralState(data);
-        const title = r.filled >= REFERRAL_GOAL ? '🎉 شهركم المجاني جاهز!' : '🎁 شهر مجاني لأبطالكم!';
+        const title = r.filled >= REFERRAL_GOAL ? '🎉 شهركم المجاني جاهز!' : '🎁 شهر مجاني في مادة تختارونها!';
         const sub = r.filled >= REFERRAL_GOAL
             ? 'أكملتم بطاقة الترشيح — تواصلوا مع الإدارة لاستلامه'
             : r.filled || r.pending
@@ -938,7 +940,7 @@ ${code} ✅`;
 
         const status = filled >= REFERRAL_GOAL
             ? '🎉 أكملتم البطاقة! تواصلوا مع الإدارة لاستلام <b>الشهر المجاني</b>'
-            : `باقي <b>${countRef(remaining)}</b> على 🎁 <b>شهر مجاني</b> في مادة لأحد أبطالكم`;
+            : `باقي <b>${countRef(remaining)}</b> على 🎁 <b>شهر مجاني</b> في مادة تختارونها`;
 
         REFERRAL_SHARE.text = referralMessage(code);
 
@@ -964,7 +966,7 @@ ${code} ✅`;
                 <ol class="ref-steps">
                     <li><b>1</b><span>أرسلوا الدعوة لصديق من زر واتساب</span></li>
                     <li><b>2</b><span>يسجّل صديقكم بكود الترشيح، فتحصلون على ${discount}</span></li>
-                    <li><b>3</b><span>كل ${REFERRAL_GOAL} ترشيحات = 🎁 شهر مجاني في مادة لأحد أبطالكم، ثم تبدأ بطاقة جديدة</span></li>
+                    <li><b>3</b><span>كل ${REFERRAL_GOAL} ترشيحات = 🎁 شهر مجاني في مادة تختارونها، ثم تبدأ بطاقة جديدة</span></li>
                 </ol>
             </div>
         </article></section>`;
