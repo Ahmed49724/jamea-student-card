@@ -1213,17 +1213,18 @@ ${code} ✅`;
                 hint.classList.toggle('hide', dismissed || (!peeking && !hasMore()));
             };
 
-            // رفعة تجريبية: يصعد المحتوى ثم يعود لمكانه
+            // جولة تلقائية: ينزل المحتوى حتى آخره ثم يعود لأعلى، فيرى ولي الأمر كل ما في البطاقة
             const peek = () => {
                 if (peeked || dismissed || !hasMore()) return;
                 peeked = true;
                 hint.classList.remove('hide');
                 if (reduceMotion) return;
                 peeking = true;
-                const lift = Math.min(110, sc.scrollHeight - sc.clientHeight);
-                setTimeout(() => glide(sc, 0, lift, 650), 350);
-                setTimeout(() => glide(sc, lift, 0, 650), 1250);
-                setTimeout(() => { peeking = false; check(); }, 2100);
+                const end = sc.scrollHeight - sc.clientHeight;
+                const down = Math.min(1600, Math.max(700, end * 2.2));   // المدة حسب طول المحتوى
+                glide(sc, 0, end, down);
+                setTimeout(() => glide(sc, end, 0, Math.round(down * .7)), down + 600);
+                setTimeout(() => { peeking = false; check(); }, down * 1.7 + 700);
             };
 
             sc.addEventListener('scroll', check, { passive: true });
@@ -1231,15 +1232,15 @@ ${code} ✅`;
             peekers[index] = peek;
         });
 
-        // البطاقة الأولى بعد انتهاء تلميح السحب الأفقي، وكل بطاقة أخرى بعد أن يستقر السحب عليها
-        setTimeout(() => peekers[0] && peekers[0](), 4800);
+        // فور ظهور البطاقة: الأولى بعد اكتمال رسمها مباشرة، والباقي بمجرد أن يستقر السحب عليها
+        setTimeout(() => peekers[0] && peekers[0](), 600);
         let settle;
         deck.addEventListener('scroll', () => {
             clearTimeout(settle);
             settle = setTimeout(() => {
                 const i = Math.round(Math.abs(deck.scrollLeft) / deck.clientWidth);
-                if (peekers[i]) setTimeout(peekers[i], 500);
-            }, 200);
+                if (peekers[i]) peekers[i]();
+            }, 150);
         }, { passive: true });
     }
 
