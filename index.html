@@ -111,49 +111,102 @@
 
         /* ===== بطاقة البطل ===== */
         .hero-top {
-            flex: none;
+            flex: none; position: relative; overflow: hidden;
             background:
                 radial-gradient(circle, rgba(255,255,255,.10) 1.5px, transparent 2px) 0 0 / 22px 22px,
                 linear-gradient(155deg, var(--green), var(--green-dark));
             color: #fff;
-            padding: 18px 18px 16px;
-            text-align: center;
+            padding: 16px 16px 14px;
         }
+        .hero-top::after {   /* زينة: دائرة ضوء خفيفة */
+            content: ''; position: absolute; width: 220px; height: 220px; border-radius: 50%;
+            left: -70px; top: -90px; background: radial-gradient(circle, rgba(255,213,74,.25), transparent 70%);
+            pointer-events: none;
+        }
+        .hero-row { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; }
+        .hero-text { flex: 1; min-width: 0; }
+        .hero-hello { font-size: 14px; font-weight: 800; opacity: .9; }
+        .hero-row .hero-sub { justify-content: flex-start; }
+
+        /* الصورة داخل حلقة ذهبية تمتلئ بنسبة متوسط الدرجات */
+        .avatar-wrap { position: relative; width: 92px; height: 92px; flex: none; }
+        .avatar-ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+        .avatar-ring circle { fill: none; stroke-width: 6; }
+        .avatar-ring .track { stroke: rgba(255,255,255,.2); }
+        .avatar-ring .fill { stroke: var(--gold); stroke-linecap: round; stroke-dasharray: 270; stroke-dashoffset: 270; transition: stroke-dashoffset 1.4s cubic-bezier(.25,1,.5,1); }
         .avatar {
-            width: 74px; height: 74px; margin: 0 auto 8px;
+            position: absolute; inset: 9px;
             border-radius: 50%; background: #fff; color: var(--green);
             display: flex; align-items: center; justify-content: center;
-            font-size: 34px; font-weight: 900;
-            box-shadow: 0 0 0 5px rgba(255,255,255,.22);
+            font-size: 32px; font-weight: 900;
         }
-        .avatar-wrap { position: relative; width: fit-content; margin: 0 auto 8px; }
         .avatar-wrap .avatar { margin: 0; border: 0; padding: 0; cursor: pointer; font-family: inherit; overflow: hidden; }
         .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .avatar img[hidden], .avatar span[hidden] { display: none; }
         .avatar-badge {
-            position: absolute; bottom: -2px; left: -4px; width: 28px; height: 28px; border-radius: 50%;
+            position: absolute; bottom: 2px; left: 0; width: 28px; height: 28px; border-radius: 50%;
             background: var(--orange); color: #fff; font-size: 13px; pointer-events: none;
             display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px var(--green-dark);
         }
         .avatar-remove {
-            position: absolute; top: -4px; left: -4px; width: 24px; height: 24px; border-radius: 50%;
+            position: absolute; top: 0; left: 0; width: 24px; height: 24px; border-radius: 50%;
             border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; cursor: pointer;
             display: flex; align-items: center; justify-content: center;
         }
         .avatar-remove[hidden] { display: none; }
-        .hero-name { font-size: 23px; font-weight: 900; margin: 0; line-height: 1.25; }
-        .hero-sub { display: flex; justify-content: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-        .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 999px; font-size: 13px; font-weight: 800; }
+        .hero-name { font-size: 22px; font-weight: 900; margin: 0; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hero-sub { display: flex; justify-content: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+        .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
         .chip-ghost { background: rgba(255,255,255,.16); color: #fff; }
         .chip-gold { background: var(--gold); color: #3a2a00; }
 
-        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 14px 4px; flex: none; }
-        .stat { background: var(--bg); border-radius: 18px; padding: 10px 6px; text-align: center; }
-        .stat i { font-size: 17px; }
-        .stat b { display: block; font-size: 24px; font-weight: 900; line-height: 1.15; margin-top: 2px; }
-        .stat .lbl { font-size: 12px; color: var(--muted); font-weight: 700; }
+        /* الأرقام داخل الشريط الأخضر كبطاقات زجاجية */
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; position: relative; z-index: 1; }
+        .stat { background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.16); border-radius: 16px; padding: 8px 4px; text-align: center; }
+        .stat i { font-size: 15px; }
+        .stat b { display: block; font-size: 22px; font-weight: 900; line-height: 1.15; margin-top: 2px; }
+        .stat .lbl { font-size: 11px; opacity: .85; font-weight: 700; }
 
-        .hero-msg { margin: 10px 14px 0; padding: 10px 14px; border-radius: 16px; background: #fff4ee; color: #6b2a17; font-weight: 800; font-size: 15px; line-height: 1.5; flex: none; }
+        /* شخصية جامع تقول رسالة التشجيع */
+        .buddy { flex: none; display: flex; align-items: flex-end; gap: 8px; margin: 12px 14px 0; }
+        .buddy img { height: 54px; width: auto; flex: none; animation: bob 2.6s ease-in-out infinite; }
+        .hero-msg {
+            position: relative; flex: 1; padding: 10px 14px; border-radius: 18px 18px 18px 6px;
+            background: #fff4ee; color: #6b2a17; font-weight: 800; font-size: 14px; line-height: 1.55;
+        }
+
+        /* شريط بطاقة الترشيح: ذهبي، بلمعة متحركة، وينقل إلى البطاقة */
+        .ref-teaser {
+            flex: none; position: relative; overflow: hidden; display: block; width: calc(100% - 28px);
+            margin: 12px 14px 0; padding: 12px 14px; border: 0; border-radius: 18px; cursor: pointer;
+            text-align: right; font-family: inherit; color: #4a2c00;
+            background: linear-gradient(120deg, #ffe27a, #f5b400 55%, #f08a00);
+            box-shadow: 0 6px 18px rgba(245,158,11,.35);
+        }
+        .ref-teaser::after {
+            content: ''; position: absolute; top: 0; bottom: 0; width: 60px; left: -80px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent);
+            transform: skewX(-20deg); animation: shine 3.2s ease-in-out infinite;
+        }
+        .ref-teaser:active { transform: scale(.98); }
+        .teaser-top { display: flex; align-items: center; gap: 10px; }
+        .teaser-gift {
+            width: 42px; height: 42px; flex: none; border-radius: 12px; background: #fff;
+            display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--orange);
+            animation: wiggle 2.4s ease-in-out infinite;
+        }
+        .teaser-text { flex: 1; min-width: 0; }
+        .teaser-text b { display: block; font-size: 16px; font-weight: 900; }
+        .teaser-text span { display: block; font-size: 12.5px; font-weight: 800; opacity: .85; line-height: 1.5; }
+        .teaser-go { flex: none; font-size: 12px; font-weight: 900; background: #4a2c00; color: #ffe27a; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+        .teaser-bottom { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+        .teaser-dots { flex: 1; display: flex; gap: 4px; }
+        .teaser-dots i { flex: 1; height: 7px; border-radius: 999px; background: rgba(74,44,0,.18); font-style: normal; }
+        .teaser-dots i.on { background: #fff; box-shadow: 0 0 0 1px rgba(74,44,0,.15); }
+
+        @keyframes shine { 0%, 60% { left: -80px; } 100% { left: 110%; } }
+        @keyframes wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-12deg); } 90% { transform: rotate(10deg); } 95% { transform: rotate(-6deg); } }
+        @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
         .section-label { font-size: 14px; font-weight: 800; color: var(--muted); margin: 12px 16px 8px; flex: none; }
         .subject-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 14px 14px; }
@@ -368,9 +421,11 @@
             .confetti { display: none; }
         }
         @media (max-height: 640px) {
-            .hero-top { padding: 12px 16px 12px; }
-            .avatar { width: 58px; height: 58px; font-size: 26px; }
-            .stat b { font-size: 20px; }
+            .hero-top { padding: 12px 14px 12px; }
+            .avatar-wrap { width: 76px; height: 76px; }
+            .avatar { inset: 8px; font-size: 26px; }
+            .stat b { font-size: 19px; }
+            .buddy img { width: 36px; }
             .ring, .big-count { width: 86px; height: 86px; }
             .cal .day { height: 28px; }
         }
@@ -641,28 +696,41 @@ ${code} ✅`;
         return `
         <section class="slide"><article class="card">
             <div class="hero-top">
-                <div class="avatar-wrap">
-                    <button class="avatar" type="button" id="avatar-btn" aria-label="إضافة صورة ${G('البطل', 'البطلة')}">
-                        <span id="avatar-letter">${esc(first.charAt(0))}</span>
-                        <img id="avatar-img" alt="" hidden>
-                    </button>
-                    <span class="avatar-badge" aria-hidden="true"><i class="fas fa-camera"></i></span>
-                    <button class="avatar-remove" type="button" id="avatar-remove" aria-label="حذف الصورة" hidden><i class="fas fa-xmark"></i></button>
-                    <input type="file" id="avatar-input" accept="image/*" hidden>
+                <div class="hero-row">
+                    <div class="avatar-wrap">
+                        <svg class="avatar-ring" viewBox="0 0 92 92" aria-hidden="true">
+                            <circle class="track" cx="46" cy="46" r="43"></circle>
+                            <circle class="fill" cx="46" cy="46" r="43" data-offset="${totals.pct !== null ? 270 * (1 - totals.pct / 100) : 270}"></circle>
+                        </svg>
+                        <button class="avatar" type="button" id="avatar-btn" aria-label="إضافة صورة ${G('البطل', 'البطلة')}">
+                            <span id="avatar-letter">${esc(first.charAt(0))}</span>
+                            <img id="avatar-img" alt="" hidden>
+                        </button>
+                        <span class="avatar-badge" aria-hidden="true"><i class="fas fa-camera"></i></span>
+                        <button class="avatar-remove" type="button" id="avatar-remove" aria-label="حذف الصورة" hidden><i class="fas fa-xmark"></i></button>
+                        <input type="file" id="avatar-input" accept="image/*" hidden>
+                    </div>
+                    <div class="hero-text">
+                        <div class="hero-hello">${G('أهلاً يا بطل', 'أهلاً يا بطلة', 'أهلاً بك')} 👋</div>
+                        <h1 class="hero-name">${esc(name)}</h1>
+                        <div class="hero-sub">
+                            ${rank ? `<span class="chip chip-gold"><i class="fas ${rank.icon}"></i> ${G(rank.name, rank.nameF)}</span>` : ''}
+                            ${heroChip}
+                            <span class="chip chip-ghost"><i class="fas fa-hashtag"></i> ${esc(data.student.code)}</span>
+                        </div>
+                    </div>
                 </div>
-                <h1 class="hero-name">${esc(name)}</h1>
-                <div class="hero-sub">
-                    ${heroChip}
-                    ${rank ? `<span class="chip chip-gold"><i class="fas ${rank.icon}"></i> ${G(rank.name, rank.nameF)}</span>` : ''}
-                    <span class="chip chip-ghost"><i class="fas fa-hashtag"></i> ${esc(data.student.code)}</span>
+                <div class="stats">
+                    <div class="stat"><i class="fas fa-calendar-check" style="color:#7cf0b5"></i><b data-count="${totals.count}">0</b><span class="lbl">حصص الشهر</span></div>
+                    <div class="stat"><i class="fas fa-clock" style="color:#a9cdff"></i><b>${hours(totals.minutes)}</b><span class="lbl">ساعة تعلّم</span></div>
+                    <div class="stat"><i class="fas fa-star" style="color:var(--gold)"></i><b>${totals.pct !== null ? `<span data-count="${totals.pct}">0</span>%` : `<span data-count="${totals.fullMarks}">0</span>`}</b><span class="lbl">${totals.pct !== null ? 'متوسط الدرجات' : 'درجة كاملة'}</span></div>
                 </div>
             </div>
-            <div class="stats">
-                <div class="stat"><i class="fas fa-calendar-check" style="color:var(--mint)"></i><b data-count="${totals.count}">0</b><span class="lbl">حصص الشهر</span></div>
-                <div class="stat"><i class="fas fa-clock" style="color:#2563eb"></i><b>${hours(totals.minutes)}</b><span class="lbl">ساعة تعلّم</span></div>
-                <div class="stat"><i class="fas fa-star" style="color:var(--gold)"></i><b>${totals.pct !== null ? `<span data-count="${totals.pct}">0</span>%` : `<span data-count="${totals.fullMarks}">0</span>`}</b><span class="lbl">${totals.pct !== null ? 'متوسط الدرجات' : 'درجة كاملة'}</span></div>
+            <div class="buddy">
+                <img src="mascot.png" alt="">
+                <div class="hero-msg">${esc(heroMessage(first, totals.pct, totals.count))}</div>
             </div>
-            <div class="hero-msg">${esc(heroMessage(first, totals.pct, totals.count))}</div>
+            ${referralTeaser(data, subjects.length + 2)}
             <div class="section-label grid-head"><span>موادي في ${monthLabel}</span><span class="journey-count">${have} من ${CATALOG.length} مواد</span></div>
             <div class="scroll"><div class="subject-grid">${tiles}${suggestedTiles(data, missing)}</div></div>
         </article></section>`;
@@ -818,15 +886,47 @@ ${code} ✅`;
     }
 
     /* ---------- بطاقة الترشيح (لولي الأمر، على مستوى العائلة) ---------- */
-    function referralCard(data) {
+    const countRef = n => n === 1 ? 'ترشيح واحد' : n === 2 ? 'ترشيحان' : `${n} ${unit(n, 'ترشيح', 'ترشيحات')}`;
+
+    // حالة ترشيحات العائلة: بعد كل REFERRAL_GOAL تبدأ بطاقة أختام جديدة
+    function referralState(data) {
         const ref = data.referral || { family: (String(data.student.code).match(/\d+/) || [''])[0], confirmed: 0, pending: 0 };
-        const code = referralCode(ref.family, data.student);
         const confirmed = ref.confirmed || 0, pending = ref.pending || 0;
-        const rewards = Math.floor(confirmed / REFERRAL_GOAL);
         const filled = confirmed === 0 ? 0 : (confirmed % REFERRAL_GOAL || REFERRAL_GOAL);
-        const remaining = REFERRAL_GOAL - filled;
+        return {
+            code: referralCode(ref.family, data.student),
+            confirmed, pending, filled,
+            remaining: REFERRAL_GOAL - filled,
+            rewards: Math.floor(confirmed / REFERRAL_GOAL)
+        };
+    }
+
+    // شريط ذهبي في البطاقة الأولى يجذب ولي الأمر إلى بطاقة الترشيح
+    function referralTeaser(data, slideIndex) {
+        const r = referralState(data);
+        const title = r.filled >= REFERRAL_GOAL ? '🎉 شهركم المجاني جاهز!' : '🎁 شهر مجاني لأبطالكم!';
+        const sub = r.filled >= REFERRAL_GOAL
+            ? 'أكملتم بطاقة الترشيح — تواصلوا مع الإدارة لاستلامه'
+            : r.filled || r.pending
+                ? `معكم ${r.filled} من ${REFERRAL_GOAL} أختام — باقي ${countRef(r.remaining)} فقط`
+                : `كل ترشيح = خصم لكم، و${REFERRAL_GOAL} ترشيحات = شهر مجاني`;
+        const dots = Array.from({ length: REFERRAL_GOAL }, (_, i) => `<i class="${i < r.filled ? 'on' : ''}"></i>`).join('');
+        return `
+            <button class="ref-teaser" type="button" data-go="${slideIndex}">
+                <div class="teaser-top">
+                    <span class="teaser-gift"><i class="fas fa-gift"></i></span>
+                    <span class="teaser-text"><b>${title}</b><span>${sub}</span></span>
+                </div>
+                <div class="teaser-bottom">
+                    <div class="teaser-dots">${dots}</div>
+                    <span class="teaser-go">بطاقة الترشيح ←</span>
+                </div>
+            </button>`;
+    }
+
+    function referralCard(data) {
+        const { code, pending, filled, remaining, rewards } = referralState(data);
         const discount = REFERRAL_DISCOUNT ? `خصم ${REFERRAL_DISCOUNT}` : 'خصم من مصروفات الشهر';
-        const countRef = n => n === 1 ? 'ترشيح واحد' : n === 2 ? 'ترشيحان' : `${n} ${unit(n, 'ترشيح', 'ترشيحات')}`;
 
         const stamps = Array.from({ length: REFERRAL_GOAL }, (_, i) => {
             const on = i < filled;
