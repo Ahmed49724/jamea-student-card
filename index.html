@@ -252,7 +252,12 @@
         .big-count b { font-size: 38px; font-weight: 900; line-height: 1; }
         .big-count span { font-size: 12px; font-weight: 800; }
 
-        .subj-msg { flex: none; margin: 12px 14px 0; padding: 10px 14px; border-radius: 14px; font-size: 15px; font-weight: 800; }
+        .subj-level { margin-top: 10px; max-width: 220px; }
+        .subj-level-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; }
+        .subj-level-top span i { color: var(--gold); }
+        .subj-level-top small { font-size: 11px; font-weight: 800; opacity: .9; }
+        .subj-level-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,.25); margin-top: 5px; overflow: hidden; }
+        .subj-level-bar span { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--gold); transition: width 1.2s cubic-bezier(.25,1,.5,1); }
 
         /* تقويم الشهر */
         .cal-wrap { margin: 12px 14px 0; padding: 12px; border-radius: 18px; background: var(--bg); }
@@ -300,22 +305,47 @@
         .empty i { display: block; font-size: 34px; margin-bottom: 8px; color: #b9c8c1; }
 
         /* ===== بطاقة ولي الأمر ===== */
-        .parent-head { flex: none; padding: 18px 18px 12px; background: linear-gradient(155deg, #fff4ee, #fff); border-bottom: 1px solid #fbe0d6; }
-        .parent-head h2 { margin: 0; font-size: 21px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
-        .parent-head h2 i { color: var(--orange); }
-        .parent-head p { margin: 4px 0 0; color: var(--muted); font-weight: 700; font-size: 14px; }
-        .summary { list-style: none; margin: 0; padding: 12px 16px 4px; display: grid; gap: 8px; }
-        .summary li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; font-weight: 700; line-height: 1.5; }
-        .summary li i { margin-top: 4px; width: 18px; text-align: center; }
-        .notes { padding: 4px 16px 16px; display: grid; gap: 10px; }
-        .note { border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
-        .note-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 900; font-size: 14px; margin-bottom: 6px; }
-        .note-head small { color: var(--muted); font-weight: 700; }
-        .note dl { margin: 0; display: grid; gap: 5px; }
-        .note dt { font-size: 12px; color: var(--muted); font-weight: 800; }
-        .note dd { margin: 0 0 2px; font-size: 14px; font-weight: 700; line-height: 1.5; }
-        .note .warn dd { color: #9a3412; }
-        .note .tip dd { color: var(--green); }
+        /* ===== ملاحظات مختص التنمية ===== */
+        .spec-head {
+            flex: none; color: #fff; padding: 16px 16px 14px; display: flex; align-items: center; gap: 12px;
+            background:
+                radial-gradient(circle, rgba(255,255,255,.12) 1.5px, transparent 2px) 0 0 / 20px 20px,
+                linear-gradient(150deg, #0f766e, #134e4a);
+        }
+        .spec-avatar {
+            width: 54px; height: 54px; flex: none; border-radius: 50%; background: #fff; color: #0f766e;
+            display: flex; align-items: center; justify-content: center; font-size: 24px;
+            box-shadow: 0 0 0 4px rgba(255,255,255,.2);
+        }
+        .spec-head h2 { margin: 0; font-size: 19px; font-weight: 900; line-height: 1.3; }
+        .spec-head p { margin: 3px 0 0; font-size: 13px; font-weight: 700; opacity: .9; }
+        .overview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 14px 0; }
+        .ov { border-radius: 16px; padding: 10px 6px; text-align: center; background: var(--bg); }
+        .ov i { font-size: 16px; }
+        .ov b { display: block; font-size: 14px; font-weight: 900; margin-top: 4px; line-height: 1.3; }
+        .ov span { display: block; font-size: 11px; color: var(--muted); font-weight: 800; }
+        .notes { padding: 0 14px 4px; display: grid; gap: 12px; }
+        .note { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+        .note-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; color: #fff; font-weight: 900; font-size: 14px; }
+        .note-head small { font-weight: 800; opacity: .9; font-size: 12px; }
+        .note-body { padding: 10px 12px 12px; display: grid; gap: 8px; }
+        .nf { display: flex; gap: 10px; align-items: flex-start; }
+        .nf-icon { width: 30px; height: 30px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .nf dt { font-size: 11.5px; color: var(--muted); font-weight: 800; }
+        .nf dd { margin: 1px 0 0; font-size: 14px; font-weight: 700; line-height: 1.55; }
+        .nf.warn, .nf.tip { border-radius: 14px; padding: 8px; }
+        .nf.warn { background: #fff4ee; }
+        .nf.warn dd { color: #9a3412; }
+        .nf.tip { background: #ecfdf5; }
+        .nf.tip dd { color: #065f46; }
+        .family-tip {
+            margin: 12px 14px 16px; padding: 12px 14px; border-radius: 18px;
+            background: linear-gradient(135deg, #fffbea, #fff4d6); border: 1px dashed #f5c542;
+            display: flex; gap: 10px; align-items: flex-start;
+        }
+        .family-tip i { font-size: 20px; color: #f59e0b; margin-top: 2px; }
+        .family-tip b { display: block; font-size: 14px; font-weight: 900; color: #7a5700; }
+        .family-tip span { display: block; font-size: 14px; font-weight: 700; line-height: 1.6; color: #5a3d00; }
 
         /* ===== المواد المقترحة داخل البطاقة الأولى ===== */
         .grid-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -337,7 +367,9 @@
         }
         .ref-head h2 { margin: 0; font-size: 22px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
         .ref-head h2 i { color: var(--gold); }
-        .ref-head p { margin: 8px 0 0; font-size: 15px; font-weight: 700; line-height: 1.6; }
+        .ref-head p { margin: 8px 0 0; font-size: 15px; font-weight: 700; line-height: 1.6; padding-left: 64px; }
+        .ref-head { position: relative; overflow: hidden; }
+        .ref-head .ref-mascot { position: absolute; left: 12px; bottom: -4px; height: 76px; animation: bob 2.6s ease-in-out infinite; }
         .stamp-card {
             margin: 14px 14px 0; padding: 16px; border-radius: 22px;
             background: linear-gradient(145deg, #fffbea, #fff4d6);
@@ -807,6 +839,22 @@ ${code} ✅`;
         const tickets = s.sessions.map((x, k) => ({ x, n: k + 1 })).reverse()
             .map((t, i) => ticketHTML(t.x, t.n, s, i)).join('');
 
+        // رتبة الطالب في المادة وتقدّمه نحو الرتبة التالية
+        let level = '';
+        if (s.pct !== null) {
+            const rank = rankFor(s.pct);
+            const next = RANKS[RANKS.indexOf(rank) - 1];
+            const progress = next ? Math.round((s.pct - rank.min) / (next.min - rank.min) * 100) : 100;
+            level = `
+                <div class="subj-level">
+                    <div class="subj-level-top">
+                        <span><i class="fas ${rank.icon}"></i> ${G(rank.name, rank.nameF)}</span>
+                        <small>${next ? `باقي ${next.min - s.pct}% على ${G(next.name, next.nameF)}` : 'أعلى رتبة 👑'}</small>
+                    </div>
+                    <div class="subj-level-bar"><span data-w="${progress}"></span></div>
+                </div>`;
+        }
+
         return `
         <section class="slide"><article class="card">
             <div class="subj-head" style="background:linear-gradient(150deg, ${s.style.color}, ${s.style.dark})">
@@ -819,11 +867,15 @@ ${code} ✅`;
                         <span><i class="fas fa-clock"></i> ${s.minutes} ${unit(s.minutes, 'دقيقة', 'دقائق')}</span>
                         ${s.fullMarks ? `<span>⭐ ${s.fullMarks} ${unit(s.fullMarks, 'درجة كاملة', 'درجات كاملة')}</span>` : ''}
                     </div>
+                    ${level}
                 </div>
                 ${main}
             </div>
             <div class="scroll">
-                <div class="subj-msg" style="color:${msg.color};background:${s.style.color}12">${msg.text}</div>
+                <div class="buddy">
+                    <img src="mascot.png" alt="">
+                    <div class="hero-msg" style="color:${msg.color};background:${s.style.color}12">${msg.text}</div>
+                </div>
                 ${calendarHTML(s, ctx)}
                 <div class="section-label">سجل الحصص</div>
                 <ul class="tickets">${tickets}</ul>
@@ -831,37 +883,72 @@ ${code} ✅`;
         </article></section>`;
     }
 
-    function parentCard(data, subjects, totals) {
+    function parentCard(data, subjects, totals, monthLabel) {
         const name = data.student.name || G('البطل', 'البطلة');
         const graded = subjects.filter(s => s.pct !== null);
         const best = graded.length ? graded.reduce((a, b) => b.pct > a.pct ? b : a) : null;
         const weakest = graded.length > 1 ? graded.reduce((a, b) => b.pct < a.pct ? b : a) : null;
 
-        const subjectCount = new Set(subjects.map(s => s.subject)).size;
-        const points = [
-            `<li><i class="fas fa-calendar-check" style="color:var(--mint)"></i><span>${G('حضر', 'حضرت')} <b>${totals.count}</b> ${unit(totals.count, 'حصة', 'حصص')} في <b>${subjectCount}</b> ${subjectCount > 2 ? 'مواد' : 'مادة'} بإجمالي <b>${hours(totals.minutes)}</b> ساعة تعلّم.</span></li>`
-        ];
-        if (best) points.push(`<li><i class="fas fa-trophy" style="color:var(--gold)"></i><span>أقوى مادة: <b>${esc(best.subject)}</b> بمتوسط ${best.pct}%.</span></li>`);
-        if (weakest && weakest !== best && weakest.pct < 80) points.push(`<li><i class="fas fa-hand-holding-heart" style="color:var(--orange)"></i><span>تحتاج دعماً في البيت: <b>${esc(weakest.subject)}</b> (${weakest.pct}%).</span></li>`);
+        const first = name.split(' ')[0];
+        const needsSupport = weakest && weakest !== best && weakest.pct < 80 ? weakest : null;
 
-        // أعمدة الملاحظات تأتي بعناوينها من الشيت؛ المشكلات تُلوَّن تنبيهاً والحلول نصيحة
-        const fieldClass = label => /مشكل/.test(label) ? 'warn' : /حل|خطة/.test(label) ? 'tip' : '';
-        const notes = (data.notes || []).map(n => `
-            <div class="note">
-                <div class="note-head"><span>${esc(n.subject || 'متابعة')}</span><small>${esc(n.date || '')}</small></div>
-                <dl>${(n.fields || []).map(f => `<div class="${fieldClass(f.label)}"><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl>
-            </div>`).join('');
+        // نظرة الشهر في ثلاثة مربعات
+        const overview = `
+            <div class="overview">
+                <div class="ov"><i class="fas fa-calendar-check" style="color:var(--mint)"></i><b>${sessionsText(totals.count) || '—'}</b><span>${hours(totals.minutes)} ساعة تعلّم</span></div>
+                <div class="ov"><i class="fas fa-trophy" style="color:var(--gold)"></i><b>${best ? esc(best.subject) : '—'}</b><span>${best ? `الأقوى · ${best.pct}%` : 'أقوى مادة'}</span></div>
+                <div class="ov"><i class="fas fa-hand-holding-heart" style="color:var(--orange)"></i><b>${needsSupport ? esc(needsSupport.subject) : 'لا يوجد'}</b><span>${needsSupport ? `تحتاج دعماً · ${needsSupport.pct}%` : 'مادة تحتاج دعماً'}</span></div>
+            </div>`;
+
+        // كل نوع ملاحظة بأيقونة ولون؛ المشكلات تنبيه والحلول توصية — العناوين كما في الشيت
+        const fieldStyle = label =>
+            /مشكل/.test(label) ? { cls: 'warn', icon: 'fa-triangle-exclamation', color: '#ea580c' } :
+            /حل|خطة|توصي/.test(label) ? { cls: 'tip', icon: 'fa-lightbulb', color: '#059669' } :
+            /تفاعل|استجاب/.test(label) ? { cls: '', icon: 'fa-comments', color: '#2563eb' } :
+            /انتباه|تواصل|تركيز/.test(label) ? { cls: '', icon: 'fa-eye', color: '#7c3aed' } :
+            /سلوك|مزاج/.test(label) ? { cls: '', icon: 'fa-face-smile', color: '#d97706' } :
+            { cls: '', icon: 'fa-note-sticky', color: '#64748b' };
+
+        const notes = (data.notes || []).map(n => {
+            const st = styleFor(n.subject || '');
+            const fields = (n.fields || []).map(f => {
+                const fs = fieldStyle(f.label);
+                return `<div class="nf ${fs.cls}">
+                    <span class="nf-icon" style="background:${fs.color}1a;color:${fs.color}"><i class="fas ${fs.icon}"></i></span>
+                    <dl style="margin:0"><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></dl>
+                </div>`;
+            }).join('');
+            return `
+                <div class="note">
+                    <div class="note-head" style="background:linear-gradient(150deg, ${st.color}, ${st.dark})">
+                        <span><i class="fas ${st.icon}"></i> ${esc(n.subject || 'متابعة عامة')}</span><small>${esc(n.date || '')}</small>
+                    </div>
+                    <div class="note-body">${fields}</div>
+                </div>`;
+        }).join('');
+
+        // نصيحة الأسبوع للأسرة: حسب المادة التي تحتاج دعماً، أو التشتت، أو تشجيع عام
+        const distracted = (data.notes || []).some(n => (n.fields || []).some(f => /تشتت|مشتت|انتباه متوسط|سرحان/.test(f.value)));
+        const tip = needsSupport
+            ? `خصّصوا 10 دقائق يومياً لمراجعة ${esc(needsSupport.subject)} مع ${esc(first)} بأسلوب لعب وتحدٍّ صغير، وامدحوا الجهد قبل النتيجة.`
+            : distracted
+                ? `قسّموا وقت المذاكرة إلى فترات قصيرة (15 دقيقة) بينها استراحة حركة، وأبعدوا الشاشات والمشتتات وقت الحصة.`
+                : `احتفلوا بإنجاز ${esc(first)} هذا الشهر — كلمة مدح محددة مثل "أعجبني تركيزك اليوم" تصنع فرقاً كبيراً في ${G('حماسه', 'حماسها', 'الحماس')}.`;
 
         return `
         <section class="slide"><article class="card">
-            <div class="parent-head">
-                <h2><i class="fas fa-people-roof"></i> لولي الأمر</h2>
-                <p>ملخص شهر ${G('ابنكم ', 'ابنتكم ', '')}${esc(name)} وملاحظات المعلمين</p>
+            <div class="spec-head">
+                <div class="spec-avatar"><i class="fas fa-seedling"></i></div>
+                <div>
+                    <h2>ملاحظات مختص تنمية الأطفال</h2>
+                    <p>إلى ولي أمر ${G('البطل ', 'البطلة ', '')}${esc(name)} · ${monthLabel}</p>
+                </div>
             </div>
             <div class="scroll">
-                <ul class="summary">${points.join('')}</ul>
-                <div class="section-label">ملاحظات المتابعة</div>
-                <div class="notes">${notes || '<div class="empty"><i class="fas fa-clipboard"></i>لا توجد ملاحظات متابعة هذا الشهر بعد</div>'}</div>
+                ${overview}
+                <div class="section-label">ملاحظات المختص</div>
+                <div class="notes">${notes || '<div class="empty"><i class="fas fa-clipboard"></i>ستظهر ملاحظات المختص هنا بعد أول جلسة متابعة هذا الشهر</div>'}</div>
+                <div class="family-tip"><i class="fas fa-lightbulb"></i><div><b>نصيحة الأسبوع للأسرة</b><span>${tip}</span></div></div>
             </div>
         </article></section>`;
     }
@@ -947,6 +1034,7 @@ ${code} ✅`;
         return `
         <section class="slide"><article class="card">
             <div class="ref-head">
+                <img class="ref-mascot" src="mascot.png" alt="">
                 <h2><i class="fas fa-ticket"></i> بطاقة الترشيح</h2>
                 <p>رشّحوا جامع لمن تحبون، واحصلوا على ${discount} عن كل صديق يسجّل</p>
             </div>
@@ -1069,7 +1157,7 @@ ${code} ✅`;
         deck.innerHTML =
             heroCard(data, subjects, totals, monthLabel, merged) +
             subjects.map(s => subjectCard(s, ctx)).join('') +
-            parentCard(data, subjects, totals) +
+            parentCard(data, subjects, totals, monthLabel) +
             referralCard(data);
 
         deck.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy)));
@@ -1124,7 +1212,7 @@ ${code} ✅`;
         if (slide.querySelector('[data-share]')) prepareReferralImage();
         requestAnimationFrame(() => {
             slide.querySelectorAll('.fill[data-offset]').forEach(c => { c.style.strokeDashoffset = c.dataset.offset; });
-            slide.querySelectorAll('.col[data-h]').forEach(c => { c.style.height = c.dataset.h + 'px'; });
+            slide.querySelectorAll('[data-w]').forEach(b => { b.style.width = b.dataset.w + '%'; });
             slide.querySelectorAll('[data-count]').forEach(el => countUp(el, Number(el.dataset.count)));
         });
     }
