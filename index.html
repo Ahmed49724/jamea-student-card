@@ -1366,7 +1366,10 @@ ${code} ✅`;
         const today = new Date();
         const ctx = { y, m, today, monthLabel, isCurrent: today.getMonth() + 1 === m && today.getFullYear() === y };
 
-        const studentName = (data.student.name || '').replace(/\s+[A-Za-z]{1,2}$/, '').trim();
+        const studentName = (data.student.name || '')
+            .replace(/\s*[\(\[\{]\s*[قعلرEe]\s*[\)\]\}]\s*$/, '')
+            .replace(/(?:\s*[-/،:]\s*|\s+)(?:[قعلر]|[A-Za-z]{1,2})$/, '')
+            .trim();
         const normalizedNotes = (data.notes || []).map(n => ({ ...n, date: String(n.date || '').replace(/\\/g, '/') }));
         const normalizedData = {
             ...data,
