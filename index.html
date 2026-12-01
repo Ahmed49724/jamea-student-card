@@ -59,7 +59,23 @@
         }
         .brand-logo { height: 38px; width: auto; display: block; }
         .overlay .brand-logo { height: 64px; margin-bottom: 6px; }
-        .month-pill { background: #fff; color: var(--ink); border-radius: 999px; padding: 4px 12px; font-size: 13px; box-shadow: 0 2px 8px rgba(2,70,50,.08); }
+        .month-pill {
+            background: #fff; color: var(--ink); border-radius: 999px;
+            padding: 3px 5px; font-size: 13px;
+            display: inline-flex; align-items: center; gap: 2px;
+            box-shadow: 0 2px 8px rgba(2,70,50,.08);
+        }
+        .month-pill[hidden] { display: none; }
+        .month-label { padding: 1px 6px; min-width: 78px; text-align: center; white-space: nowrap; transition: opacity .2s; }
+        .month-pill.busy .month-label { opacity: .5; }
+        .month-btn {
+            width: 26px; height: 26px; border-radius: 50%; border: 0; padding: 0;
+            background: var(--bg); color: var(--green); font-size: 11px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: transform .15s, background .15s, opacity .15s;
+        }
+        .month-btn:active:not(:disabled) { transform: scale(.9); background: #dce8e2; }
+        .month-btn:disabled { opacity: .28; cursor: default; background: transparent; }
 
         /* ===== البطاقات (سحب أفقي) ===== */
         .deck {
@@ -519,7 +535,11 @@
 <div class="app">
     <header class="topbar">
         <img class="brand-logo" src="logo-small.png" alt="منصة جامع">
-        <span class="month-pill" id="month-pill" hidden></span>
+        <div class="month-pill" id="month-pill" hidden>
+            <button class="month-btn" id="month-prev" type="button" aria-label="الشهر السابق"><i class="fas fa-chevron-right"></i></button>
+            <span class="month-label" id="month-label"></span>
+            <button class="month-btn" id="month-next" type="button" aria-label="الشهر التالي"><i class="fas fa-chevron-left"></i></button>
+        </div>
     </header>
 
     <main class="deck" id="deck" aria-live="polite"></main>
@@ -1206,7 +1226,7 @@ ${code} ✅`;
         requestAnimationFrame(step);
     }
 
-    function setupScrollHints(deck) {
+    function setupScrollHints(deck, signal) {
         const peekers = [];
         deck.querySelectorAll('.card').forEach((card, index) => {
             const sc = card.querySelector('.scroll');
@@ -1237,13 +1257,13 @@ ${code} ✅`;
                 setTimeout(() => { peeking = false; check(); }, down * 1.7 + 700);
             };
 
-            sc.addEventListener('scroll', check, { passive: true });
-            window.addEventListener('resize', check);
+            sc.addEventListener('scroll', check, { passive: true, signal });
+            window.addEventListener('resize', check, { signal });
             peekers[index] = peek;
         });
 
         // فور ظهور البطاقة: الأولى بعد اكتمال رسمها مباشرة، والباقي بمجرد أن يستقر السحب عليها
-        setTimeout(() => peekers[0] && peekers[0](), 600);
+        setTimeout(() => !signal.aborted && peekers[0] && peekers[0](), 600);
         let settle;
         deck.addEventListener('scroll', () => {
             clearTimeout(settle);
@@ -1251,25 +1271,113 @@ ${code} ✅`;
                 const i = Math.round(Math.abs(deck.scrollLeft) / deck.clientWidth);
                 if (peekers[i]) peekers[i]();
             }, 150);
-        }, { passive: true });
+        }, { passive: true, signal });
+    }
+
+    /* ---------- تنقل الشهور وحفظ المواد الفعّالة ---------- */
+    const MAX_HISTORY_MONTHS = 12;
+    const VIEW_STATE = {
+        code: '',
+        currentMonth: '',
+        latestMonth: '',
+        minMonth: '',
+        isDemo: false,
+        switching: false,
+        cache: new Map(),
+        knownSubjects: []
+    };
+    let deckCleanup = null;
+
+    function parseMonthKey(key) {
+        const [m, y] = String(key || '').split('-').map(Number);
+        return { m, y, index: y * 12 + (m - 1) };
+    }
+
+    // الحدود: الطرح عند يناير يعود لديسمبر السنة السابقة، والجمع عند ديسمبر ينتقل ليناير السنة التالية
+    function shiftMonthKey(key, delta) {
+        const total = parseMonthKey(key).index + delta;
+        const y = Math.floor(total / 12);
+        const m = (total % 12) + 1;
+        return `${m}-${y}`;
+    }
+
+    function formatMonthKey(key) {
+        const { m, y } = parseMonthKey(key);
+        return `${MONTHS[m - 1]} ${y}`;
+    }
+
+    function localMonthKey() {
+        const now = new Date();
+        return `${now.getMonth() + 1}-${now.getFullYear()}`;
+    }
+
+    function hasMonthActivity(record) {
+        if (!record) return false;
+        const hasSessions = (record.subjects || []).some(s => s.sessions && s.sessions.length > 0);
+        const hasNotes = (record.notes || []).length > 0;
+        return hasSessions || hasNotes;
+    }
+
+    function rememberEnrolledSubjects(record) {
+        (record.subjects || []).forEach(s => {
+            if (!s.sessions || !s.sessions.length) return;
+            if (!VIEW_STATE.knownSubjects.some(k => k.subject === s.subject)) {
+                VIEW_STATE.knownSubjects.push({ subject: s.subject, teacher: s.teacher, graded: s.graded });
+            }
+        });
+    }
+
+    function withRememberedSubjects(record) {
+        if (record.month !== VIEW_STATE.latestMonth || !VIEW_STATE.knownSubjects.length) return record;
+        const subjects = (record.subjects || []).slice();
+        VIEW_STATE.knownSubjects.forEach(k => {
+            if (!subjects.some(s => s.subject === k.subject)) {
+                subjects.push({ subject: k.subject, teacher: k.teacher, graded: k.graded, sessions: [] });
+            }
+        });
+        return { ...record, subjects };
+    }
+
+    function updateMonthControls() {
+        const pill = $('month-pill');
+        $('month-label').textContent = formatMonthKey(VIEW_STATE.currentMonth);
+        pill.classList.toggle('busy', VIEW_STATE.switching);
+        pill.hidden = false;
+
+        if (VIEW_STATE.isDemo || VIEW_STATE.switching) {
+            $('month-prev').disabled = true;
+            $('month-next').disabled = true;
+            return;
+        }
+        const curIdx = parseMonthKey(VIEW_STATE.currentMonth).index;
+        const latestIdx = parseMonthKey(VIEW_STATE.latestMonth || VIEW_STATE.currentMonth).index;
+        const floorIdx = VIEW_STATE.minMonth
+            ? parseMonthKey(VIEW_STATE.minMonth).index
+            : latestIdx - MAX_HISTORY_MONTHS;
+
+        $('month-prev').disabled = curIdx <= floorIdx;
+        $('month-next').disabled = curIdx >= latestIdx;
     }
 
     /* ---------- العرض والتنقل ---------- */
-    function render(data) {
-        GENDER = data.student.gender || '';
+    function prepareCardModel(data) {
         const [m, y] = data.month.split('-').map(Number);
         const monthLabel = MONTHS[m - 1];
         const today = new Date();
         const ctx = { y, m, today, monthLabel, isCurrent: today.getMonth() + 1 === m && today.getFullYear() === y };
 
-        // تنظيف: حذف أي حرف لاتيني زائد في آخر الاسم (مثل "خالد الرويلي E")
-        data.student.name = (data.student.name || '').replace(/\s+[A-Za-z]{1,2}$/, '').trim();
-        (data.notes || []).forEach(n => { n.date = String(n.date || '').replace(/\\/g, '/'); });
+        const studentName = (data.student.name || '').replace(/\s+[A-Za-z]{1,2}$/, '').trim();
+        const normalizedNotes = (data.notes || []).map(n => ({ ...n, date: String(n.date || '').replace(/\\/g, '/') }));
+        const normalizedData = {
+            ...data,
+            student: { ...data.student, name: studentName },
+            notes: normalizedNotes
+        };
 
         // دمج المادة المكررة لنفس المعلم (الطالب مسجّل في عمودين بنفس الشيت)
         const merged = [];
-        (data.subjects || []).forEach(s => {
-            const same = merged.find(m => m.subject === s.subject && m.teacher === s.teacher);
+        (normalizedData.subjects || []).forEach(s => {
+            const same = merged.find(entry => entry.subject === s.subject && entry.teacher === s.teacher);
             if (same) same.sessions = same.sessions.concat(s.sessions);
             else merged.push({ ...s, sessions: [...s.sessions] });
         });
@@ -1285,34 +1393,55 @@ ${code} ✅`;
             pct: pctOf(allGrades),
             fullMarks: allGrades.filter(g => g >= GRADE_MAX).length
         };
+        return { normalizedData, merged, subjects, totals, monthLabel, ctx };
+    }
 
-        document.title = `${data.student.name || G('البطل', 'البطلة')} | ملف ${G('البطل', 'البطلة')} - منصة جامع`;
-        $('month-pill').textContent = `${monthLabel} ${y}`;
-        $('month-pill').hidden = false;
+    function render(rawData) {
+        if (deckCleanup) deckCleanup.abort();
+        deckCleanup = new AbortController();
+        const { signal } = deckCleanup;
+
+        const data = withRememberedSubjects(rawData);
+        GENDER = data.student.gender || '';
+        VIEW_STATE.currentMonth = data.month;
+        if (!VIEW_STATE.latestMonth || parseMonthKey(data.month).index > parseMonthKey(VIEW_STATE.latestMonth).index) {
+            VIEW_STATE.latestMonth = data.month;
+        }
+
+        const { normalizedData, merged, subjects, totals, monthLabel, ctx } = prepareCardModel(data);
+        document.title = `${normalizedData.student.name || G('البطل', 'البطلة')} | ملف ${G('البطل', 'البطلة')} - منصة جامع`;
+        updateMonthControls();
 
         const deck = $('deck');
         deck.innerHTML =
-            heroCard(data, subjects, totals, monthLabel, merged) +
+            heroCard(normalizedData, subjects, totals, monthLabel, merged) +
             subjects.map(s => subjectCard(s, ctx)).join('') +
-            parentCard(data, subjects, totals, monthLabel) +
-            referralCard(data);
+            parentCard(normalizedData, subjects, totals, monthLabel) +
+            referralCard(normalizedData);
 
         deck.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy)));
         deck.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', shareReferral));
         deck.querySelectorAll('[data-copy-invite]').forEach(b => b.addEventListener('click', () => copyText(REFERRAL_SHARE.text, 'تم نسخ رسالة الدعوة ✅ — الصقها في أي تطبيق')));
-        setupScrollHints(deck);
-        setupPhoto(data.student.code);
-        setupNav(deck);
-        animateIn(deck.querySelector('.slide'));
+        setupScrollHints(deck, signal);
+        setupPhoto(normalizedData.student.code);
+        setupNav(deck, signal);
+        const firstSlide = deck.querySelector('.slide');
+        if (firstSlide) {
+            firstSlide.scrollIntoView({ inline: 'center', block: 'nearest' });
+            animateIn(firstSlide);
+        }
 
         $('loading').hidden = true;
         $('bottombar').hidden = false;
+    }
+
+    function celebrateInitialLoad(data) {
+        const { subjects, totals } = prepareCardModel(withRememberedSubjects(data));
         if (subjects.length) showHint();
-        // قصاصات احتفالية عند كل فتح للكارت، وأكثف للمتفوقين (90% فأكثر)
         setTimeout(() => celebrate(totals.pct !== null && totals.pct >= 90 ? 90 : 45), 700);
     }
 
-    function setupNav(deck) {
+    function setupNav(deck, signal) {
         const slides = [...deck.querySelectorAll('.slide')];
         const dots = $('dots');
         dots.innerHTML = slides.map((_, i) => `<button class="dot${i ? '' : ' active'}" type="button" aria-label="بطاقة ${i + 1}"></button>`).join('');
@@ -1340,9 +1469,10 @@ ${code} ✅`;
             entries.forEach(e => { if (e.isIntersecting) update(slides.indexOf(e.target)); });
         }, { root: deck, threshold: 0.6 });
         slides.forEach(s => io.observe(s));
+        signal.addEventListener('abort', () => io.disconnect(), { once: true });
         update(0);
         // احتياط: إن لم يرصد المتصفح ظهور البطاقات، تُشغَّل حركاتها بعد لحظة
-        setTimeout(() => slides.forEach(animateIn), 2500);
+        setTimeout(() => !signal.aborted && slides.forEach(animateIn), 2500);
     }
 
     // تشغيل الحركات عند ظهور البطاقة أول مرة
@@ -1400,34 +1530,115 @@ ${code} ✅`;
     async function fetchStudent(code, month) {
         const url = new URL(API_URL);
         url.searchParams.set('id', code);
-        if (month) url.searchParams.set('month', month);
+        if (month) {
+            const normalized = /^\d{1,2}-\d{4}$/.test(month) ? shiftMonthKey(month, 0) : month;
+            url.searchParams.set('month', normalized);
+        }
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 40000);
+        const timer = setTimeout(() => ctrl.abort(), 45000);
         try {
             const res = await fetch(url, { signal: ctrl.signal });
             if (!res.ok) throw new Error('HTTP ' + res.status);
-            return await res.json();
+            const payload = await res.json();
+            if (payload && /^\d{1,2}-\d{4}$/.test(payload.month || '')) {
+                payload.month = shiftMonthKey(payload.month, 0);
+            }
+            return payload;
         } finally {
             clearTimeout(timer);
         }
     }
 
+    async function loadInitialCard(code, explicitMonth) {
+        const primary = await fetchStudent(code, explicitMonth);
+        if (!primary.ok) return primary;
+
+        VIEW_STATE.latestMonth = primary.latestMonth || (explicitMonth ? localMonthKey() : primary.month);
+        VIEW_STATE.cache.set(primary.month, primary);
+        rememberEnrolledSubjects(primary);
+
+        // توافق احتياطي لو كان السكربت المنشور لم يُحدَّث بعد: يرجع للشهر السابق تلقائياً عند فراغ بداية الشهر
+        if (!explicitMonth && !primary.fallbackFrom && !hasMonthActivity(primary)) {
+            try {
+                const prevMonth = shiftMonthKey(primary.month, -1);
+                const prev = await fetchStudent(code, prevMonth);
+                if (prev.ok) {
+                    VIEW_STATE.cache.set(prev.month, prev);
+                    rememberEnrolledSubjects(prev);
+                    if (hasMonthActivity(prev)) {
+                        return { ...prev, latestMonth: primary.month, fallbackFrom: primary.month };
+                    }
+                }
+            } catch (err) {
+                console.warn('Fallback month fetch failed:', err);
+            }
+        }
+        return primary;
+    }
+
+    async function switchMonth(delta) {
+        if (VIEW_STATE.isDemo || VIEW_STATE.switching || !VIEW_STATE.currentMonth) return;
+        const targetMonth = shiftMonthKey(VIEW_STATE.currentMonth, delta);
+        if (parseMonthKey(targetMonth).index > parseMonthKey(VIEW_STATE.latestMonth).index) return;
+
+        VIEW_STATE.switching = true;
+        updateMonthControls();
+        try {
+            let record = VIEW_STATE.cache.get(targetMonth);
+            if (!record) {
+                record = await fetchStudent(VIEW_STATE.code, targetMonth);
+                if (!record.ok) {
+                    toast('تعذّر تحميل بيانات هذا الشهر');
+                    return;
+                }
+                VIEW_STATE.cache.set(record.month, record);
+                rememberEnrolledSubjects(record);
+            }
+            if (delta < 0 && !hasMonthActivity(record)) {
+                VIEW_STATE.minMonth = VIEW_STATE.currentMonth;
+                toast(`لا توجد حصص مسجّلة في ${formatMonthKey(targetMonth)}`);
+                return;
+            }
+            render(record);
+        } catch (err) {
+            console.error(err);
+            toast('تعذّر الاتصال لتحميل الشهر');
+        } finally {
+            VIEW_STATE.switching = false;
+            updateMonthControls();
+        }
+    }
+
     async function init() {
         const params = new URLSearchParams(location.search);
-        if (params.has('demo')) return render(DEMO);
+        if (params.has('demo')) {
+            VIEW_STATE.isDemo = true;
+            VIEW_STATE.latestMonth = DEMO.month;
+            render(DEMO);
+            celebrateInitialLoad(DEMO);
+            return;
+        }
 
         const code = (params.get('id') || '').trim();
         if (!code) return showError('الرابط لا يحتوي على كود الطالب', false);
         if (API_URL.startsWith('PASTE')) return showError('لم يُضبط رابط البيانات بعد', false);
 
+        VIEW_STATE.code = code;
+        const explicitMonth = (params.get('month') || '').trim();
         $('error').hidden = true;
         $('loading').hidden = false;
         try {
-            const data = await fetchStudent(code, params.get('month'));
-            if (!data.ok) {
-                return showError(data.error === 'not_found' ? 'لم نجد طالباً بهذا الكود هذا الشهر' : 'حدث خطأ في البيانات، حاول لاحقاً', data.error !== 'not_found');
+            const cardData = await loadInitialCard(code, explicitMonth);
+            if (!cardData.ok) {
+                return showError(cardData.error === 'not_found' ? 'لم نجد طالباً بهذا الكود هذا الشهر' : 'حدث خطأ في البيانات، حاول لاحقاً', cardData.error !== 'not_found');
             }
-            render(data);
+            render(cardData);
+            celebrateInitialLoad(cardData);
+            if (cardData.fallbackFrom) {
+                const prevLabel = MONTHS[parseMonthKey(cardData.month).m - 1];
+                const curLabel = MONTHS[parseMonthKey(cardData.fallbackFrom).m - 1];
+                setTimeout(() => toast(`نعرض حصاد ${prevLabel} حتى تُسجَّل أول حصة في ${curLabel} ✨`, 4500), 900);
+            }
         } catch (err) {
             console.error(err);
             showError('تعذّر الاتصال، تحقق من الإنترنت', true);
@@ -1460,6 +1671,8 @@ ${code} ✅`;
         ]
     };
 
+    $('month-prev').addEventListener('click', () => switchMonth(-1));
+    $('month-next').addEventListener('click', () => switchMonth(1));
     $('retry').addEventListener('click', init);
     init();
 </script>
