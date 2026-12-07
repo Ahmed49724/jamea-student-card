@@ -6,6 +6,19 @@
 
 ---
 
+## سجل التعديلات والتحسينات (`2026-12-07`)
+
+### عرض سجل ملاحظات مختص التنمية لكل الشهور (الأحدث أولاً)
+- **في الباك إند (`apps-script/Code.gs`):**
+  - أُضيفت `listMonthSheetsDesc_(master)` و`collectRosterNotes_(roster, tabMonth, activeMonth, studentOf)` و`monthSortKey_(month)` لقراءة ملاحظات المختص من **جميع تبويبات الشهور** في الشيت الرئيسي مرتبةً تنازلياً من الشهر الأحدث إلى الأقدم، مع ترتيب الملاحظات داخل كل شهر حسب التاريخ الأحدث عبر `noteDateOrder_(rawDate)`، وتمرير `allNotes: true` في الاستجابة.
+  - أُضيفت `isPlaceholderNote_(value)` لتجاهل الخلايا التي تحتوي فقط على علامات فراغ مثل `.` أو `0.` أو `-` أو `_` حتى لا تظهر كبطاقات ملاحظات فارغة.
+  - حُدِّثت `hasActivity_(record, targetMonth)` لتفحص الملاحظات الخاصة بـ `targetMonth` فقط، فلا يؤثر وجود ملاحظات في شهور سابقة على منطق التحويل الذكي للشهر السابق في أول الشهر الجديد.
+- **في الواجهة الأمامية (`index.html`):**
+  - تحديث بطاقة `parentCard` عبر `buildSortedNoteGroups(fallbackRecord)` و`renderNoteGroupsHTML(noteGroups)` لعرض مجموعات الشهور مرتبة من الأحدث للأقدم مع شارة عنوان الشهر وشارة `الأحدث` على أحدث شهر، وبناء نصيحة الأسبوع (`computeFamilyTip`) على أحدث ملاحظات مسجّلة.
+  - إضافة `hydrateHistoricalNotesInBackground(code)` و`ingestRecordNotes(record)` و`sanitizeNotesList(rawNotes, defaultMonth)` كآلية توافق احتياطية تجمع ملاحظات الشهور السابقة في الخلفية تلقائياً حتى قبل تحديث نشر `Code.gs`.
+
+---
+
 ## سجل التعديلات والتحسينات (`2026-12-01`)
 
 ### 1. العرض الذكي للشهر السابق في بداية الشهر الجديد (Smart Fallback)
@@ -14,7 +27,7 @@
 
 **ما تم تنفيذه:**
 - **في الباك إند (`apps-script/Code.gs`):**
-  - أُضيفت `resolveStudentCard_(requestedMonth, code)` و`hasActivity_(record)` و`previousMonth_(month)` و`normalizeMonth_(month)`.
+  - أُضيفت `resolveStudentCard_(requestedMonth, code)` و`hasActivity_(record, targetMonth)` و`previousMonth_(month)` و`normalizeMonth_(month)`.
   - عند طلب الكارت بدون تحديد `month` في الرابط:
     1. يفحص النظام نشاط الطالب في الشهر الحالي (`currentMonth_()`)؛ فإذا وُجدت له حصة واحدة على الأقل أو ملاحظة متابعة، يعرض الشهر الحالي.
     2. إذا لم يُسجَّل له نشاط بعد في الشهر الحالي، يفحص الشهر السابق (`previousMonth_`) تلقائياً؛ فإذا وُجد فيه نشاط يعرض **حصاد الشهر السابق كاملاً** مع تمرير `latestMonth` و`fallbackFrom` في الاستجابة.

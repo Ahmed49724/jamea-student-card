@@ -341,10 +341,24 @@
         .ov i { font-size: 16px; }
         .ov b { display: block; font-size: 14px; font-weight: 900; margin-top: 4px; line-height: 1.3; }
         .ov span { display: block; font-size: 11px; color: var(--muted); font-weight: 800; }
-        .notes { padding: 0 14px 4px; display: grid; gap: 12px; }
+        .notes { padding: 0 14px 4px; display: grid; gap: 14px; }
+        .notes-group { display: grid; gap: 10px; }
+        .notes-group + .notes-group { padding-top: 12px; border-top: 1px dashed var(--line); }
+        .notes-month-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .nm-title {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #e6f5f2; color: #0f766e; padding: 4px 11px; border-radius: 999px;
+            font-size: 13px; font-weight: 900;
+        }
+        .nm-latest {
+            font-size: 11px; font-weight: 900; padding: 2px 9px; border-radius: 999px;
+            background: linear-gradient(135deg, #ffd54a, #f5a400); color: #5a3d00;
+        }
         .note { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
         .note-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; color: #fff; font-weight: 900; font-size: 14px; }
-        .note-head small { font-weight: 800; opacity: .9; font-size: 12px; }
+        .note-head > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .note-head small { flex: none; font-weight: 800; opacity: .92; font-size: 12px; white-space: nowrap; }
+        .note-teacher { font-style: normal; font-weight: 700; opacity: .88; font-size: 12.5px; }
         .note-body { padding: 10px 12px 12px; display: grid; gap: 8px; }
         .nf { display: flex; gap: 10px; align-items: flex-start; }
         .nf-icon { width: 30px; height: 30px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
@@ -958,6 +972,61 @@ ${code} ✅`;
         </article></section>`;
     }
 
+    // كل نوع ملاحظة بأيقونة ولون؛ المشكلات تنبيه والحلول توصية — العناوين كما في الشيت
+    const noteFieldStyle = label =>
+        /مشكل/.test(label) ? { cls: 'warn', icon: 'fa-triangle-exclamation', color: '#ea580c' } :
+        /حل|خطة|توصي/.test(label) ? { cls: 'tip', icon: 'fa-lightbulb', color: '#059669' } :
+        /تفاعل|استجاب/.test(label) ? { cls: '', icon: 'fa-comments', color: '#2563eb' } :
+        /انتباه|تواصل|تركيز/.test(label) ? { cls: '', icon: 'fa-eye', color: '#7c3aed' } :
+        /سلوك|مزاج/.test(label) ? { cls: '', icon: 'fa-face-smile', color: '#d97706' } :
+        { cls: '', icon: 'fa-note-sticky', color: '#64748b' };
+
+    function renderNoteGroupsHTML(noteGroups) {
+        if (!noteGroups.length) {
+            return '<div class="empty"><i class="fas fa-clipboard"></i>ستظهر ملاحظات المختص هنا فور تسجيل أول جلسة متابعة</div>';
+        }
+        return noteGroups.map((group, idx) => {
+            const cards = group.notes.map(n => {
+                const st = styleFor(n.subject || '');
+                const fields = n.fields.map(f => {
+                    const fs = noteFieldStyle(f.label);
+                    return `<div class="nf ${fs.cls}">
+                        <span class="nf-icon" style="background:${fs.color}1a;color:${fs.color}"><i class="fas ${fs.icon}"></i></span>
+                        <dl style="margin:0"><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></dl>
+                    </div>`;
+                }).join('');
+                const teacherTag = n.teacher ? ` <em class="note-teacher">· ${esc(n.teacher)}</em>` : '';
+                return `
+                    <div class="note">
+                        <div class="note-head" style="background:linear-gradient(150deg, ${st.color}, ${st.dark})">
+                            <span><i class="fas ${st.icon}"></i> ${esc(n.subject || 'متابعة عامة')}${teacherTag}</span><small>${esc(n.date || '')}</small>
+                        </div>
+                        <div class="note-body">${fields}</div>
+                    </div>`;
+            }).join('');
+            return `
+                <div class="notes-group">
+                    <div class="notes-month-bar">
+                        <span class="nm-title"><i class="fas fa-calendar-days"></i> ${esc(group.label)}</span>
+                        ${idx === 0 ? '<span class="nm-latest">الأحدث</span>' : ''}
+                    </div>
+                    ${cards}
+                </div>`;
+        }).join('');
+    }
+
+    function computeFamilyTip(first, needsSupport, noteGroups) {
+        const latestNotes = noteGroups.length ? noteGroups[0].notes : [];
+        const distracted = latestNotes.some(n => n.fields.some(f => /تشتت|مشتت|انتباه متوسط|سرحان/.test(f.value)));
+        if (needsSupport) {
+            return `خصّصوا 10 دقائق يومياً لمراجعة ${esc(needsSupport.subject)} مع ${esc(first)} بأسلوب لعب وتحدٍّ صغير، وامدحوا الجهد قبل النتيجة.`;
+        }
+        if (distracted) {
+            return `قسّموا وقت المذاكرة إلى فترات قصيرة (15 دقيقة) بينها استراحة حركة، وأبعدوا الشاشات والمشتتات وقت الحصة.`;
+        }
+        return `احتفلوا بإنجاز ${esc(first)} هذا الشهر — كلمة مدح محددة مثل "أعجبني تركيزك اليوم" تصنع فرقاً كبيراً في ${G('حماسه', 'حماسها', 'الحماس')}.`;
+    }
+
     function parentCard(data, subjects, totals, monthLabel) {
         const name = data.student.name || G('البطل', 'البطلة');
         const graded = subjects.filter(s => s.pct !== null);
@@ -966,49 +1035,16 @@ ${code} ✅`;
 
         const first = name.split(' ')[0];
         const needsSupport = weakest && weakest !== best && weakest.pct < 80 ? weakest : null;
+        const noteGroups = buildSortedNoteGroups(data);
+        const tip = computeFamilyTip(first, needsSupport, noteGroups);
 
         // نظرة الشهر في ثلاثة مربعات
         const overview = `
             <div class="overview">
-                <div class="ov"><i class="fas fa-calendar-check" style="color:var(--mint)"></i><b>${sessionsText(totals.count) || '—'}</b><span>${hours(totals.minutes)} ساعة تعلّم</span></div>
+                <div class="ov"><i class="fas fa-calendar-check" style="color:var(--mint)"></i><b>${sessionsText(totals.count) || '—'}</b><span>${hours(totals.minutes)} ساعة في ${monthLabel}</span></div>
                 <div class="ov"><i class="fas fa-trophy" style="color:var(--gold)"></i><b>${best ? esc(best.subject) : '—'}</b><span>${best ? `الأقوى · ${best.pct}%` : 'أقوى مادة'}</span></div>
                 <div class="ov"><i class="fas fa-hand-holding-heart" style="color:var(--orange)"></i><b>${needsSupport ? esc(needsSupport.subject) : 'لا يوجد'}</b><span>${needsSupport ? `تحتاج دعماً · ${needsSupport.pct}%` : 'مادة تحتاج دعماً'}</span></div>
             </div>`;
-
-        // كل نوع ملاحظة بأيقونة ولون؛ المشكلات تنبيه والحلول توصية — العناوين كما في الشيت
-        const fieldStyle = label =>
-            /مشكل/.test(label) ? { cls: 'warn', icon: 'fa-triangle-exclamation', color: '#ea580c' } :
-            /حل|خطة|توصي/.test(label) ? { cls: 'tip', icon: 'fa-lightbulb', color: '#059669' } :
-            /تفاعل|استجاب/.test(label) ? { cls: '', icon: 'fa-comments', color: '#2563eb' } :
-            /انتباه|تواصل|تركيز/.test(label) ? { cls: '', icon: 'fa-eye', color: '#7c3aed' } :
-            /سلوك|مزاج/.test(label) ? { cls: '', icon: 'fa-face-smile', color: '#d97706' } :
-            { cls: '', icon: 'fa-note-sticky', color: '#64748b' };
-
-        const notes = (data.notes || []).map(n => {
-            const st = styleFor(n.subject || '');
-            const fields = (n.fields || []).map(f => {
-                const fs = fieldStyle(f.label);
-                return `<div class="nf ${fs.cls}">
-                    <span class="nf-icon" style="background:${fs.color}1a;color:${fs.color}"><i class="fas ${fs.icon}"></i></span>
-                    <dl style="margin:0"><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></dl>
-                </div>`;
-            }).join('');
-            return `
-                <div class="note">
-                    <div class="note-head" style="background:linear-gradient(150deg, ${st.color}, ${st.dark})">
-                        <span><i class="fas ${st.icon}"></i> ${esc(n.subject || 'متابعة عامة')}</span><small>${esc(n.date || '')}</small>
-                    </div>
-                    <div class="note-body">${fields}</div>
-                </div>`;
-        }).join('');
-
-        // نصيحة الأسبوع للأسرة: حسب المادة التي تحتاج دعماً، أو التشتت، أو تشجيع عام
-        const distracted = (data.notes || []).some(n => (n.fields || []).some(f => /تشتت|مشتت|انتباه متوسط|سرحان/.test(f.value)));
-        const tip = needsSupport
-            ? `خصّصوا 10 دقائق يومياً لمراجعة ${esc(needsSupport.subject)} مع ${esc(first)} بأسلوب لعب وتحدٍّ صغير، وامدحوا الجهد قبل النتيجة.`
-            : distracted
-                ? `قسّموا وقت المذاكرة إلى فترات قصيرة (15 دقيقة) بينها استراحة حركة، وأبعدوا الشاشات والمشتتات وقت الحصة.`
-                : `احتفلوا بإنجاز ${esc(first)} هذا الشهر — كلمة مدح محددة مثل "أعجبني تركيزك اليوم" تصنع فرقاً كبيراً في ${G('حماسه', 'حماسها', 'الحماس')}.`;
 
         return `
         <section class="slide"><article class="card">
@@ -1016,14 +1052,14 @@ ${code} ✅`;
                 <div class="spec-avatar"><i class="fas fa-seedling"></i></div>
                 <div>
                     <h2>ملاحظات مختص تنمية الأطفال</h2>
-                    <p>إلى ولي أمر ${G('البطل ', 'البطلة ', '')}${esc(name)} · ${monthLabel}</p>
+                    <p>إلى ولي أمر ${G('البطل ', 'البطلة ', '')}${esc(name)} · سجل المتابعة الشامل</p>
                 </div>
             </div>
             <div class="scroll">
                 ${overview}
-                <div class="section-label">ملاحظات المختص</div>
-                <div class="notes">${notes || '<div class="empty"><i class="fas fa-clipboard"></i>ستظهر ملاحظات المختص هنا بعد أول جلسة متابعة هذا الشهر</div>'}</div>
-                <div class="family-tip"><i class="fas fa-lightbulb"></i><div><b>نصيحة الأسبوع للأسرة</b><span>${tip}</span></div></div>
+                <div class="section-label grid-head"><span>سجل ملاحظات المختص</span><span class="journey-count" id="notes-order-badge"${noteGroups.length ? '' : ' hidden'}>الأحدث أولاً</span></div>
+                <div class="notes" id="spec-notes-list">${renderNoteGroupsHTML(noteGroups)}</div>
+                <div class="family-tip"><i class="fas fa-lightbulb"></i><div><b>نصيحة الأسبوع للأسرة</b><span id="spec-family-tip" data-first="${esc(first)}" data-support="${needsSupport ? esc(needsSupport.subject) : ''}">${tip}</span></div></div>
             </div>
         </article></section>`;
     }
@@ -1274,8 +1310,9 @@ ${code} ✅`;
         }, { passive: true, signal });
     }
 
-    /* ---------- تنقل الشهور وحفظ المواد الفعّالة ---------- */
+    /* ---------- تنقل الشهور وحفظ المواد الفعّالة وملاحظات كل الشهور ---------- */
     const MAX_HISTORY_MONTHS = 12;
+    const FIRST_NOTES_MONTH = '11-2026';   // أول تبويب متابعة في الشيت الرئيسي للتوافق قبل تحديث السكربت
     const VIEW_STATE = {
         code: '',
         currentMonth: '',
@@ -1283,10 +1320,91 @@ ${code} ✅`;
         minMonth: '',
         isDemo: false,
         switching: false,
+        allNotesLoaded: false,
         cache: new Map(),
+        notesByMonth: new Map(),
         knownSubjects: []
     };
     let deckCleanup = null;
+
+    function isPlaceholderNoteValue(val) {
+        const v = String(val ?? '').trim();
+        return !v || /^[.\-_،,/\s0٠]+$/.test(v);
+    }
+
+    function toLatinDigitsClient(str) {
+        return String(str ?? '')
+            .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+            .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0));
+    }
+
+    function noteDateScore(rawDate) {
+        const s = toLatinDigitsClient(rawDate).trim().replace(/[\\\-]/g, '/');
+        const ymd = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(s);
+        if (ymd) return Number(ymd[1]) * 10000 + Number(ymd[2]) * 100 + Number(ymd[3]);
+        const dmy = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+        if (dmy) return Number(dmy[3]) * 10000 + Number(dmy[2]) * 100 + Number(dmy[1]);
+        return 0;
+    }
+
+    function sanitizeNotesList(rawNotes, defaultMonth) {
+        const cleaned = [];
+        (rawNotes || []).forEach((n, seq) => {
+            const fields = (n.fields || []).filter(f => f && f.label && !isPlaceholderNoteValue(f.value));
+            if (!fields.length) return;
+            const rawMonth = n.month && /^\d{1,2}-\d{4}$/.test(n.month) ? shiftMonthKey(n.month, 0) : defaultMonth;
+            const date = String(n.date || '').replace(/\\/g, '/').trim();
+            cleaned.push({
+                month: rawMonth,
+                subject: n.subject || '',
+                teacher: n.teacher || '',
+                date,
+                order: noteDateScore(date),
+                seq,
+                fields
+            });
+        });
+        return cleaned;
+    }
+
+    function ingestRecordNotes(record) {
+        if (!record || !record.month) return;
+        const cleaned = sanitizeNotesList(record.notes, record.month);
+        if (record.allNotes) {
+            VIEW_STATE.notesByMonth.clear();
+            cleaned.forEach(note => {
+                if (!VIEW_STATE.notesByMonth.has(note.month)) VIEW_STATE.notesByMonth.set(note.month, []);
+                VIEW_STATE.notesByMonth.get(note.month).push(note);
+            });
+            VIEW_STATE.allNotesLoaded = true;
+            return;
+        }
+        if (!VIEW_STATE.allNotesLoaded) {
+            VIEW_STATE.notesByMonth.set(record.month, cleaned.filter(n => n.month === record.month));
+        }
+    }
+
+    function buildSortedNoteGroups(fallbackRecord) {
+        const buckets = new Map();
+        if (VIEW_STATE.notesByMonth.size > 0) {
+            VIEW_STATE.notesByMonth.forEach((list, mKey) => {
+                if (list.length) buckets.set(mKey, list.slice());
+            });
+        } else if (fallbackRecord) {
+            sanitizeNotesList(fallbackRecord.notes, fallbackRecord.month).forEach(n => {
+                if (!buckets.has(n.month)) buckets.set(n.month, []);
+                buckets.get(n.month).push(n);
+            });
+        }
+
+        return [...buckets.entries()]
+            .sort((a, b) => parseMonthKey(b[0]).index - parseMonthKey(a[0]).index)
+            .map(([month, notes]) => ({
+                month,
+                label: formatMonthKey(month),
+                notes: notes.sort((a, b) => (b.order - a.order) || (a.seq - b.seq))
+            }));
+    }
 
     function parseMonthKey(key) {
         const [m, y] = String(key || '').split('-').map(Number);
@@ -1314,7 +1432,10 @@ ${code} ✅`;
     function hasMonthActivity(record) {
         if (!record) return false;
         const hasSessions = (record.subjects || []).some(s => s.sessions && s.sessions.length > 0);
-        const hasNotes = (record.notes || []).length > 0;
+        const hasNotes = (record.notes || []).some(n => {
+            if (n.month && shiftMonthKey(n.month, 0) !== record.month) return false;
+            return (n.fields || []).some(f => f && !isPlaceholderNoteValue(f.value));
+        });
         return hasSessions || hasNotes;
     }
 
@@ -1559,6 +1680,7 @@ ${code} ✅`;
         VIEW_STATE.latestMonth = primary.latestMonth || (explicitMonth ? localMonthKey() : primary.month);
         VIEW_STATE.cache.set(primary.month, primary);
         rememberEnrolledSubjects(primary);
+        ingestRecordNotes(primary);
 
         // توافق احتياطي لو كان السكربت المنشور لم يُحدَّث بعد: يرجع للشهر السابق تلقائياً عند فراغ بداية الشهر
         if (!explicitMonth && !primary.fallbackFrom && !hasMonthActivity(primary)) {
@@ -1568,6 +1690,7 @@ ${code} ✅`;
                 if (prev.ok) {
                     VIEW_STATE.cache.set(prev.month, prev);
                     rememberEnrolledSubjects(prev);
+                    ingestRecordNotes(prev);
                     if (hasMonthActivity(prev)) {
                         return { ...prev, latestMonth: primary.month, fallbackFrom: primary.month };
                     }
@@ -1577,6 +1700,49 @@ ${code} ✅`;
             }
         }
         return primary;
+    }
+
+    // توافق احتياطي: لو السكربت المنشور لم يُحدَّث بعد لـ allNotes، نجلب ملاحظات بقية الشهور في الخلفية فور فتح الكارت
+    async function hydrateHistoricalNotesInBackground(code) {
+        if (VIEW_STATE.isDemo || VIEW_STATE.allNotesLoaded || !VIEW_STATE.latestMonth) return;
+        const latestIdx = parseMonthKey(VIEW_STATE.latestMonth).index;
+        const floorIdx = Math.max(parseMonthKey(FIRST_NOTES_MONTH).index, latestIdx - MAX_HISTORY_MONTHS);
+        const missingMonths = [];
+        for (let idx = latestIdx; idx >= floorIdx; idx--) {
+            const mKey = `${(idx % 12) + 1}-${Math.floor(idx / 12)}`;
+            if (!VIEW_STATE.notesByMonth.has(mKey)) missingMonths.push(mKey);
+        }
+        if (!missingMonths.length) {
+            VIEW_STATE.allNotesLoaded = true;
+            return;
+        }
+
+        await Promise.all(missingMonths.map(async mKey => {
+            try {
+                const res = await fetchStudent(code, mKey);
+                if (res && res.ok) {
+                    VIEW_STATE.cache.set(res.month, res);
+                    rememberEnrolledSubjects(res);
+                    ingestRecordNotes(res);
+                }
+            } catch (err) {
+                console.warn('Background notes fetch skipped for', mKey, err);
+            }
+        }));
+        VIEW_STATE.allNotesLoaded = true;
+
+        const listEl = $('spec-notes-list');
+        if (!listEl) return;
+        const groups = buildSortedNoteGroups(null);
+        listEl.innerHTML = renderNoteGroupsHTML(groups);
+        const badgeEl = $('notes-order-badge');
+        if (badgeEl) badgeEl.hidden = groups.length === 0;
+        const tipEl = $('spec-family-tip');
+        if (tipEl) {
+            const support = tipEl.dataset.support ? { subject: tipEl.dataset.support } : null;
+            tipEl.innerHTML = computeFamilyTip(tipEl.dataset.first || '', support, groups);
+        }
+        window.dispatchEvent(new Event('resize'));
     }
 
     async function switchMonth(delta) {
@@ -1596,6 +1762,7 @@ ${code} ✅`;
                 }
                 VIEW_STATE.cache.set(record.month, record);
                 rememberEnrolledSubjects(record);
+                ingestRecordNotes(record);
             }
             if (delta < 0 && !hasMonthActivity(record)) {
                 VIEW_STATE.minMonth = VIEW_STATE.currentMonth;
@@ -1617,6 +1784,7 @@ ${code} ✅`;
         if (params.has('demo')) {
             VIEW_STATE.isDemo = true;
             VIEW_STATE.latestMonth = DEMO.month;
+            ingestRecordNotes(DEMO);
             render(DEMO);
             celebrateInitialLoad(DEMO);
             return;
@@ -1637,6 +1805,7 @@ ${code} ✅`;
             }
             render(cardData);
             celebrateInitialLoad(cardData);
+            hydrateHistoricalNotesInBackground(code);
             if (cardData.fallbackFrom) {
                 const prevLabel = MONTHS[parseMonthKey(cardData.month).m - 1];
                 const curLabel = MONTHS[parseMonthKey(cardData.fallbackFrom).m - 1];
@@ -1650,27 +1819,29 @@ ${code} ✅`;
 
     // بيانات تجريبية وهمية للمعاينة فقط: index.html?demo
     const DEMO = {
-        ok: true, month: '11-2026',
+        ok: true, month: '12-2026', allNotes: true,
         student: { code: '00000.1', name: 'بطلة تجريبية', gender: 'f', latin: 'demo' },
         referral: { family: '00000', confirmed: 7, pending: 2 },
         subjects: [
             { subject: 'English', teacher: 'أ. معلم تجريبي', graded: true, sessions: [
-                { d: '2026-11-02', min: 30, grade: 27 }, { d: '2026-11-04', min: 30, grade: 28 }, { d: '2026-11-09', min: 30, grade: 30 },
-                { d: '2026-11-11', min: 30, grade: 29 }, { d: '2026-11-16', min: 30, grade: 30 }, { d: '2026-11-23', min: 30, grade: 28 } ] },
+                { d: '2026-12-02', min: 30, grade: 27 }, { d: '2026-12-04', min: 30, grade: 28 }, { d: '2026-12-06', min: 30, grade: 30 } ] },
             { subject: 'رياضيات', teacher: 'أ. معلمة تجريبية', graded: true, sessions: [
-                { d: '2026-11-03', min: 40, grade: 22 }, { d: '2026-11-10', min: 40, grade: 25 }, { d: '2026-11-17', min: 40, grade: 26 }, { d: '2026-11-24', min: 40, grade: 27 } ] },
-            { subject: 'قرآن ولغة عربية', teacher: 'أ. معلم تجريبي', graded: false, sessions: [
-                { d: '2026-11-04', min: 30, grade: null }, { d: '2026-11-09', min: 30, grade: null }, { d: '2026-11-16', min: 30, grade: null }, { d: '2026-11-23', min: 30, grade: null } ] }
+                { d: '2026-12-03', min: 40, grade: 26 }, { d: '2026-12-07', min: 40, grade: 28 } ] },
+            { subject: 'قرآن', teacher: 'أ. معلم تجريبي', graded: false, sessions: [
+                { d: '2026-12-04', min: 30, grade: null }, { d: '2026-12-07', min: 30, grade: null } ] }
         ],
         notes: [
-            { subject: 'English', date: '20/11/2026', fields: [
-                { label: 'التفاعل والاستجابة', value: 'متفاعل ويستجيب للتشجيع' },
-                { label: 'الانتباه والتواصل', value: 'انتباه جيد' },
-                { label: 'السلوك والمزاج', value: 'متحمس للحصة' } ] },
-            { subject: 'رياضيات', date: '23/11/2026', fields: [
-                { label: 'التفاعل والاستجابة', value: 'يستجيب بعد تكرار السؤال' },
-                { label: 'مشكلات موجودة', value: 'يحتاج مراجعة جدول الضرب' },
-                { label: 'حلول تم طرحها', value: 'تمارين قصيرة يومية في البيت' } ] }
+            { month: '12-2026', subject: 'English', teacher: 'أ. معلم تجريبي', date: '05/12/2026', fields: [
+                { label: 'التفاعل والاستجابة', value: 'تفاعل ممتاز ومبادرة بالإجابة' },
+                { label: 'الانتباه والتواصل', value: 'انتباه مستمر طوال الحصة' },
+                { label: 'السلوك والمزاج', value: 'متحمسة وسعيدة بالحصة' } ] },
+            { month: '11-2026', subject: 'رياضيات', teacher: 'أ. معلمة تجريبية', date: '23/11/2026', fields: [
+                { label: 'التفاعل والاستجابة', value: 'تستجيب بعد تكرار السؤال' },
+                { label: 'مشكلات موجودة', value: 'تحتاج مراجعة جدول الضرب' },
+                { label: 'حلول تم طرحها', value: 'تمارين قصيرة يومية في البيت' } ] },
+            { month: '11-2026', subject: 'English', teacher: 'أ. معلم تجريبي', date: '20/11/2026', fields: [
+                { label: 'التفاعل والاستجابة', value: 'متفاعلة وتستجيب للتشجيع' },
+                { label: 'الانتباه والتواصل', value: 'انتباه جيد' } ] }
         ]
     };
 
