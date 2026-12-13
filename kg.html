@@ -266,6 +266,41 @@
             font-weight: 900; font-size: 13px; background: var(--bg); color: var(--muted);
         }
         .stmt-row-val.has { background: #dcfce7; color: #15803d; }
+        .stmt-switch-all {
+            margin-top: 8px; width: 100%; border: 1.5px dashed #b9cfc5; background: #fff; color: var(--green);
+            padding: 8px 12px; border-radius: 12px; font: inherit; font-size: 12.5px; font-weight: 900;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+            transition: transform 130ms var(--ease-out), background-color 140ms ease;
+        }
+        .stmt-switch-all:active { transform: scale(.98); background: #f0fdf4; }
+
+        /* ما قدّمه جامع للروضة في الصفحة الأولى */
+        .p1-deliv-box { margin: 0 14px 4px; background: var(--bg); border-radius: 20px; padding: 12px; display: grid; gap: 9px; }
+        .p1-cat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+        .p1-cat-pill {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: #dcfce7; color: #14532d; padding: 4px 10px; border-radius: 999px;
+            font-size: 12px; font-weight: 900;
+        }
+        .p1-cat-pill i { color: #15803d; font-size: 11.5px; }
+        .p1-check-list { display: grid; gap: 6px; }
+        .p1-check-row {
+            background: #fff; border-radius: 13px; padding: 8px 10px;
+            display: flex; align-items: center; gap: 9px; border: 1px solid var(--line);
+        }
+        .p1-check-mark {
+            width: 24px; height: 24px; flex: none; border-radius: 50%;
+            background: #dcfce7; color: #15803d;
+            display: flex; align-items: center; justify-content: center; font-size: 12px;
+        }
+        .p1-check-body { flex: 1; min-width: 0; }
+        .p1-check-title { font-size: 13px; font-weight: 900; line-height: 1.35; }
+        .p1-check-cat { font-size: 11px; font-weight: 800; color: var(--muted); }
+        .p1-check-open {
+            flex: none; padding: 4px 9px; border-radius: 9px;
+            background: #eff6ff; color: #1d4ed8; text-decoration: none;
+            font-size: 11.5px; font-weight: 900; white-space: nowrap;
+        }
 
         /* ===== البطاقة 2: كتالوج المكافآت وكسب النقاط ===== */
         .cat-head {
@@ -590,28 +625,54 @@
         return { icon: 'fa-circle-check' };
     }
 
-    function buildAvailableMonths(data) {
-        const set = new Set();
+    function monthKeyFromDate(iso) {
+        const m = /^(\d{4})-(\d{1,2})-/.exec(String(iso || ''));
+        return m ? `${Number(m[2])}-${Number(m[1])}` : '';
+    }
+
+    function currentCalendarMonthKey() {
         const now = new Date();
-        set.add(`${now.getMonth() + 1}-${now.getFullYear()}`);
-        (data.events || []).forEach(ev => { if (ev.month) set.add(ev.month); });
-
-        const sorted = [...set].sort((a, b) => parseMonthKey(a).order - parseMonthKey(b).order);
-        sorted.push('all');
-        return sorted;
+        return `${now.getMonth() + 1}-${now.getFullYear()}`;
     }
 
-    function pickInitialMonthIndex(months, events) {
-        // يفتح تلقائياً على أحدث شهر سُجِّل فيه نشاط حتى لا يرى الشريك كشفاً فارغاً أول الشهر
-        const activeMonths = new Set((events || []).map(ev => ev.month).filter(Boolean));
-        for (let i = months.length - 2; i >= 0; i--) {
-            if (activeMonths.has(months[i])) return i;
+    function buildAvailableMonths(data) {
+        const curKey = currentCalendarMonthKey();
+        const curOrder = parseMonthKey(curKey).order;
+        let minOrder = curOrder;
+
+        const considerMonth = mKey => {
+            if (!mKey || !/^\d{1,2}-\d{4}$/.test(mKey)) return;
+            const ord = parseMonthKey(mKey).order;
+            if (ord < minOrder) minOrder = ord;
+        };
+
+        if (data.partner && data.partner.contractDate) {
+            considerMonth(monthKeyFromDate(data.partner.contractDate));
         }
-        return Math.max(0, months.length - 2);
+        (data.events || []).forEach(ev => considerMonth(ev.month || monthKeyFromDate(ev.date)));
+        (data.deliverables || []).forEach(d => considerMonth(monthKeyFromDate(d.date)));
+
+        // سلسلة شهور متصلة من بداية التعاقد حتى الشهر الحالي + خيار "كل الشهور"
+        const startOrder = Math.max(minOrder, curOrder - 18);
+        const continuous = [];
+        for (let ord = startOrder; ord <= curOrder; ord++) {
+            continuous.push(`${(ord % 12) + 1}-${Math.floor(ord / 12)}`);
+        }
+        continuous.push('all');
+        return continuous;
     }
 
-    function computeMonthlyStatement(events, monthKey) {
+    function pickInitialMonthIndex(months) {
+        // يفتح افتراضياً على الشهر الحالي دائماً
+        const curIdx = months.indexOf(currentCalendarMonthKey());
+        return curIdx >= 0 ? curIdx : Math.max(0, months.length - 2);
+    }
+
+    function computeMonthlyStatement(data, monthKey) {
+        const events = data.events || [];
+        const deliverables = data.deliverables || [];
         const subset = monthKey === 'all' ? events : events.filter(ev => ev.month === monthKey);
+
         const summary = { earned: 0, redeemed: 0, workshops: 0, bags: 0, singleSub: 0, bundleSub: 0, referrals: 0 };
         subset.forEach(ev => {
             if (ev.points > 0) summary.earned += ev.points;
@@ -624,6 +685,16 @@
             else if (/اشتركت.*باقة/.test(act)) summary.bundleSub++;
             else if (/روضة جديدة|بترشيح/.test(act)) summary.referrals++;
         });
+
+        // احتساب الورش المنجزة المعلَّم عليها (✓) في تبويب «ما قدمه جامع للروضات» أيضاً
+        const deliveredWorkshops = deliverables.filter(d => {
+            if (!/منجز|تم/.test(d.status || 'منجز')) return false;
+            if (!(/ورش/.test(d.category || '') || /ورشة/.test(d.title || ''))) return false;
+            if (monthKey === 'all') return true;
+            return monthKeyFromDate(d.date) === monthKey;
+        }).length;
+
+        summary.workshops = Math.max(summary.workshops, deliveredWorkshops);
         return summary;
     }
 
@@ -651,8 +722,9 @@
 
     /* ---------- بناء البطاقات الأربع ---------- */
 
-    function statementHTML(events, monthKey) {
-        const s = computeMonthlyStatement(events, monthKey);
+    function statementHTML(data, monthKey) {
+        const s = computeMonthlyStatement(data, monthKey);
+        const hasAny = s.earned > 0 || s.redeemed > 0 || s.bundleSub > 0 || s.singleSub > 0 || s.workshops > 0 || s.bags > 0 || s.referrals > 0;
         const rows = [
             { icon: 'fa-boxes-stacked', label: 'أسر اشتركت (باقة شاملة)', val: s.bundleSub },
             { icon: 'fa-book-open', label: 'أسر اشتركت (مادة واحدة)', val: s.singleSub },
@@ -660,6 +732,10 @@
             { icon: 'fa-briefcase', label: 'شهور حقيبة ونصائح الأسبوع', val: s.bags },
             { icon: 'fa-school', label: 'روضات انضمت بترشيحكم', val: s.referrals }
         ];
+        const showAllBtn = !hasAny && monthKey !== 'all' && ((data.events || []).length > 0 || (data.deliverables || []).length > 0)
+            ? `<button class="stmt-switch-all" type="button" data-show-all-months><i class="fas fa-layer-group"></i> عرض إجمالي كل الشهور منذ بداية الشراكة</button>`
+            : '';
+
         return `
             <div class="stmt-totals">
                 <div class="stmt-tot">
@@ -677,6 +753,43 @@
                         <span class="stmt-row-lbl"><i class="fas ${r.icon}"></i> ${esc(r.label)}</span>
                         <span class="stmt-row-val${r.val > 0 ? ' has' : ''}">${r.val}</span>
                     </div>`).join('')}
+            </div>
+            ${showAllBtn}`;
+    }
+
+    function pageOneDeliverablesHTML(deliverables) {
+        if (!deliverables || !deliverables.length) return '';
+        const catCounts = new Map();
+        deliverables.forEach(d => {
+            const cat = d.category || 'خدمات منجزة';
+            catCounts.set(cat, (catCounts.get(cat) || 0) + 1);
+        });
+
+        const pills = [...catCounts.entries()].map(([cat, count]) =>
+            `<span class="p1-cat-pill"><i class="fas fa-circle-check"></i> ${count} ${esc(cat)}</span>`
+        ).join('');
+
+        const checklist = deliverables.map(d => {
+            const safeUrl = safeHttpUrl(d.url);
+            return `
+                <div class="p1-check-row">
+                    <span class="p1-check-mark"><i class="fas fa-check"></i></span>
+                    <div class="p1-check-body">
+                        <div class="p1-check-title">${esc(d.title)}</div>
+                        <div class="p1-check-cat">${esc(d.category || '')}${d.note ? ` · ${esc(d.note)}` : ''}</div>
+                    </div>
+                    ${safeUrl ? `<a class="p1-check-open" href="${esc(safeUrl)}" target="_blank" rel="noopener">فتح ↗</a>` : ''}
+                </div>`;
+        }).join('');
+
+        return `
+            <div class="section-label">
+                <span>ما قدّمه جامع لروضتكم</span>
+                <span class="section-badge"><i class="fas fa-circle-check"></i> ${deliverables.length} منجز</span>
+            </div>
+            <div class="p1-deliv-box">
+                <div class="p1-cat-pills">${pills}</div>
+                <div class="p1-check-list">${checklist}</div>
             </div>`;
     }
 
@@ -685,6 +798,7 @@
         const tv = tierVisual(p.tier);
         const prog = computeTierProgress(p, data.tiers);
         const rewards = data.rewards || [];
+        const deliverables = data.deliverables || [];
         const unlockedCount = rewards.filter(r => p.balance >= r.cost).length;
         const maxRewardCost = rewards.length ? rewards[rewards.length - 1].cost : 120;
         const ringPct = Math.min(100, Math.round((p.balance / Math.max(1, prog.nextName ? (p.termPoints + prog.remaining) : maxRewardCost)) * 100));
@@ -738,7 +852,7 @@
                 </div>
                 <div class="stats">
                     <div class="stat"><i class="fas fa-coins" style="color:var(--gold)"></i><b>${p.balance}</b><span class="lbl">الرصيد الحالي</span></div>
-                    <div class="stat"><i class="fas fa-unlock-keyhole" style="color:#7cf0b5"></i><b>${unlockedCount}</b><span class="lbl">مكافآت متاحة</span></div>
+                    <div class="stat"><i class="fas fa-circle-check" style="color:#7cf0b5"></i><b>${deliverables.length}</b><span class="lbl">قدّمه جامع</span></div>
                     <div class="stat"><i class="fas fa-chart-line" style="color:#a9cdff"></i><b>${p.earnedTotal}</b><span class="lbl">إجمالي المكتسب</span></div>
                 </div>
             </div>
@@ -748,11 +862,12 @@
                     <span class="teaser-body"><b>${esc(teaserTitle)}</b><span>${esc(teaserSub)}</span></span>
                     <span class="teaser-pill">المكافآت ←</span>
                 </button>
+                ${pageOneDeliverablesHTML(deliverables)}
                 <div class="section-label">
                     <span id="stmt-heading">الكشف الشهري · ${esc(formatMonthKey(selectedMonth))}</span>
                     <span class="section-badge">بدون أسماء أسر</span>
                 </div>
-                <div class="stmt-box" id="stmt-box">${statementHTML(data.events || [], selectedMonth)}</div>
+                <div class="stmt-box" id="stmt-box">${statementHTML(data, selectedMonth)}</div>
             </div>
         </article></section>`;
     }
@@ -941,7 +1056,17 @@
         const box = $('stmt-box');
         if (heading && box && STATE.data) {
             heading.textContent = `الكشف الشهري · ${formatMonthKey(key)}`;
-            box.innerHTML = statementHTML(STATE.data.events || [], key);
+            box.innerHTML = statementHTML(STATE.data, key);
+            const allBtn = box.querySelector('[data-show-all-months]');
+            if (allBtn) {
+                allBtn.addEventListener('click', () => {
+                    const allIdx = STATE.months.indexOf('all');
+                    if (allIdx >= 0) {
+                        STATE.monthIndex = allIdx;
+                        updateMonthHeader();
+                    }
+                });
+            }
         }
     }
 
@@ -989,7 +1114,7 @@
     function renderApp(data) {
         STATE.data = data;
         STATE.months = buildAvailableMonths(data);
-        STATE.monthIndex = pickInitialMonthIndex(STATE.months, data.events);
+        STATE.monthIndex = pickInitialMonthIndex(STATE.months);
         STATE.ledgerFilter = 'all';
 
         const selectedMonth = STATE.months[STATE.monthIndex];
