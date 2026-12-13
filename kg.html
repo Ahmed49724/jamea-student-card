@@ -679,7 +679,9 @@
             if (ev.points < 0) summary.redeemed += Math.abs(ev.points);
             if (ev.kind !== 'earn') return;
             const act = ev.activity || '';
-            if (/ورشة/.test(act)) summary.workshops++;
+            // «تنظيم ورشة» = ورشة واحدة؛ نقاط «حضور ورشة» لنفس الورشة لا تُعدّ ورشة جديدة
+            if (/تنظيم.*ورشة/.test(act)) summary.workshops++;
+            else if (/ورشة/.test(act)) return;
             else if (/حقيبة|نصائح/.test(act)) summary.bags++;
             else if (/اشتركت.*مادة/.test(act)) summary.singleSub++;
             else if (/اشتركت.*باقة/.test(act)) summary.bundleSub++;
@@ -689,7 +691,10 @@
         // احتساب الورش المنجزة المعلَّم عليها (✓) في تبويب «ما قدمه جامع للروضات» أيضاً
         const deliveredWorkshops = deliverables.filter(d => {
             if (!/منجز|تم/.test(d.status || 'منجز')) return false;
-            if (!(/ورش/.test(d.category || '') || /ورشة/.test(d.title || ''))) return false;
+            // «تسجيل الورشة» وأمثالها ليست ورشة: نعتمد التصنيف، والعنوان فقط إذا بدأ بـ«ورشة» بلا تصنيف
+            const cat = d.category || '';
+            const isWorkshop = /ورش/.test(cat) || ((!cat || cat === 'عام') && /^ورشة/.test(d.title || ''));
+            if (!isWorkshop) return false;
             if (monthKey === 'all') return true;
             return monthKeyFromDate(d.date) === monthKey;
         }).length;
