@@ -62,11 +62,19 @@
             padding: calc(10px + var(--safe-top)) 18px 6px;
             font-weight: 800; font-size: 15px; color: var(--green);
         }
-        .brand-wrap { display: flex; align-items: center; gap: 8px; }
-        .brand-logo { height: 36px; width: auto; display: block; }
+        .brand-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
+        .brand-logo { height: 34px; width: auto; display: block; flex: none; }
+        .brand-x { font-size: 13px; font-weight: 900; color: var(--muted); opacity: .65; flex: none; }
+        .brand-x[hidden], .kg-top-logo[hidden], .brand-tag[hidden] { display: none; }
+        .kg-top-logo {
+            height: 34px; max-width: 112px; padding: 3px 8px; border-radius: 11px;
+            background: #fff; box-shadow: 0 2px 8px rgba(2,70,50,.09);
+            display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .kg-top-logo img { max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain; display: block; }
         .brand-tag {
             font-size: 11.5px; font-weight: 900; color: var(--green);
-            background: rgba(2,114,78,.1); padding: 3px 9px; border-radius: 999px;
+            background: rgba(2,114,78,.1); padding: 3px 9px; border-radius: 999px; white-space: nowrap;
         }
         .overlay .brand-logo { height: 64px; margin-bottom: 6px; }
 
@@ -183,6 +191,20 @@
         }
         .pts-ring-inner b { font-size: 25px; font-weight: 900; line-height: 1; color: #fff; }
         .pts-ring-inner span { font-size: 10.5px; font-weight: 800; opacity: .9; margin-top: 2px; }
+
+        .kg-logo-card {
+            position: relative; width: 76px; height: 76px; flex: none;
+            border-radius: 20px; background: #fff; padding: 6px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,.22), 0 0 0 3px rgba(255,226,122,.42);
+        }
+        .kg-logo-card img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 13px; }
+        .kg-logo-pts {
+            position: absolute; bottom: -6px; left: -6px;
+            background: linear-gradient(135deg, #ffe27a, #f5b400); color: #3a2a00;
+            font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 999px;
+            box-shadow: 0 3px 8px rgba(0,0,0,.22); display: inline-flex; align-items: center; gap: 3px;
+        }
 
         .tier-progress {
             position: relative; z-index: 1; margin-top: 12px;
@@ -460,7 +482,9 @@
     <header class="topbar">
         <div class="brand-wrap">
             <img class="brand-logo" src="logo-small.png" alt="منصة جامع">
-            <span class="brand-tag">شركاء النجاح</span>
+            <span class="brand-x" id="brand-x" hidden>×</span>
+            <span class="kg-top-logo" id="kg-top-logo-wrap" hidden><img id="kg-top-logo" alt=""></span>
+            <span class="brand-tag" id="brand-tag">شركاء النجاح</span>
         </div>
         <div class="month-pill" id="month-pill" hidden>
             <button class="month-btn" id="month-prev" type="button" aria-label="الشهر السابق"><i class="fas fa-chevron-right"></i></button>
@@ -505,6 +529,12 @@
     const $ = id => document.getElementById(id);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const safeHttpUrl = u => /^https?:\/\//i.test(String(u ?? '').trim()) ? String(u).trim() : '';
+    const safeLogoSrc = src => {
+        const s = String(src ?? '').trim();
+        if (/^https?:\/\//i.test(s)) return s;
+        if (/^data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return s;
+        return '';
+    };
 
     const STATE = {
         data: null,
@@ -659,6 +689,23 @@
         const maxRewardCost = rewards.length ? rewards[rewards.length - 1].cost : 120;
         const ringPct = Math.min(100, Math.round((p.balance / Math.max(1, prog.nextName ? (p.termPoints + prog.remaining) : maxRewardCost)) * 100));
         const ringOffset = 264 * (1 - ringPct / 100);
+        const logoSrc = safeLogoSrc(p.logo);
+
+        const heroEmblem = logoSrc
+            ? `<div class="kg-logo-card" id="hero-logo-wrap">
+                   <img id="hero-logo-img" src="${esc(logoSrc)}" alt="${esc(p.name)}">
+                   <span class="kg-logo-pts"><i class="fas fa-coins"></i> ${p.balance}</span>
+               </div>`
+            : `<div class="pts-ring">
+                   <svg viewBox="0 0 92 92" aria-hidden="true">
+                       <circle class="track" cx="46" cy="46" r="42"></circle>
+                       <circle class="fill" cx="46" cy="46" r="42" data-offset="${ringOffset}"></circle>
+                   </svg>
+                   <div class="pts-ring-inner">
+                       <b>${p.balance}</b>
+                       <span>نقطة متاحة</span>
+                   </div>
+               </div>`;
 
         const teaserTitle = unlockedCount > 0
             ? `🎁 لديكم ${unlockedCount} مكافآت متاحة للاستبدال الآن!`
@@ -671,16 +718,7 @@
         <section class="slide"><article class="card">
             <div class="hero-top">
                 <div class="hero-row">
-                    <div class="pts-ring">
-                        <svg viewBox="0 0 92 92" aria-hidden="true">
-                            <circle class="track" cx="46" cy="46" r="42"></circle>
-                            <circle class="fill" cx="46" cy="46" r="42" data-offset="${ringOffset}"></circle>
-                        </svg>
-                        <div class="pts-ring-inner">
-                            <b>${p.balance}</b>
-                            <span>نقطة متاحة</span>
-                        </div>
-                    </div>
+                    ${heroEmblem}
                     <div class="hero-text">
                         <div class="hero-hello"><i class="fas fa-seedling"></i> برنامج شركاء جامع${p.city ? ` · ${esc(p.city)}` : ''}</div>
                         <h1 class="hero-name">${esc(p.name)}</h1>
@@ -914,6 +952,40 @@
         updateMonthHeader();
     }
 
+    function updateTopbarPartnerLogo(partner) {
+        const logoSrc = safeLogoSrc(partner && partner.logo);
+        const topWrap = $('kg-top-logo-wrap');
+        const topImg = $('kg-top-logo');
+        const brandX = $('brand-x');
+        const brandTag = $('brand-tag');
+
+        const clearBrandLogo = () => {
+            topWrap.hidden = true;
+            brandX.hidden = true;
+            brandTag.hidden = false;
+            topImg.removeAttribute('src');
+        };
+
+        if (!logoSrc) {
+            clearBrandLogo();
+            return;
+        }
+        topImg.onerror = clearBrandLogo;
+        topImg.src = logoSrc;
+        topImg.alt = (partner && partner.name) || '';
+        topWrap.hidden = false;
+        brandX.hidden = false;
+        brandTag.hidden = true;
+
+        const heroImg = $('hero-logo-img');
+        if (heroImg) {
+            heroImg.onerror = () => {
+                const wrap = $('hero-logo-wrap');
+                if (wrap) wrap.style.display = 'none';
+            };
+        }
+    }
+
     function renderApp(data) {
         STATE.data = data;
         STATE.months = buildAvailableMonths(data);
@@ -930,6 +1002,7 @@
             ledgerCardHTML(data) +
             deliverablesCardHTML(data);
 
+        updateTopbarPartnerLogo(data.partner);
         updateMonthHeader();
         setupLedgerFilters();
         setupDeckNav(deck);
