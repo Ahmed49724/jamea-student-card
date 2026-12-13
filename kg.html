@@ -244,7 +244,7 @@
         .section-badge { color: var(--green); font-size: 12px; font-weight: 900; }
 
         /* الكشف الشهري */
-        .stmt-box { margin: 0 14px 16px; background: var(--bg); border-radius: 20px; padding: 12px; }
+        .stmt-box { margin: 0 14px 4px; background: var(--bg); border-radius: 20px; padding: 12px; }
         .stmt-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
         .stmt-tot { background: #fff; border-radius: 14px; padding: 9px 10px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--line); }
         .stmt-tot-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex: none; }
@@ -276,6 +276,7 @@
 
         /* ما قدّمه جامع للروضة في الصفحة الأولى */
         .p1-deliv-box { margin: 0 14px 4px; background: var(--bg); border-radius: 20px; padding: 12px; display: grid; gap: 9px; }
+        .reward-teaser.bottom-cta { margin: 12px 14px 16px; }
         .p1-cat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
         .p1-cat-pill {
             display: inline-flex; align-items: center; gap: 5px;
@@ -857,17 +858,17 @@
                 </div>
             </div>
             <div class="scroll">
-                <button class="reward-teaser" type="button" data-go="1">
-                    <span class="teaser-icon"><i class="fas fa-gift"></i></span>
-                    <span class="teaser-body"><b>${esc(teaserTitle)}</b><span>${esc(teaserSub)}</span></span>
-                    <span class="teaser-pill">المكافآت ←</span>
-                </button>
-                ${pageOneDeliverablesHTML(deliverables)}
                 <div class="section-label">
                     <span id="stmt-heading">الكشف الشهري · ${esc(formatMonthKey(selectedMonth))}</span>
                     <span class="section-badge">بدون أسماء أسر</span>
                 </div>
                 <div class="stmt-box" id="stmt-box">${statementHTML(data, selectedMonth)}</div>
+                ${pageOneDeliverablesHTML(deliverables)}
+                <button class="reward-teaser bottom-cta" type="button" data-go="1">
+                    <span class="teaser-icon"><i class="fas fa-gift"></i></span>
+                    <span class="teaser-body"><b>${esc(teaserTitle)}</b><span>${esc(teaserSub)}</span></span>
+                    <span class="teaser-pill">المكافآت ←</span>
+                </button>
             </div>
         </article></section>`;
     }
