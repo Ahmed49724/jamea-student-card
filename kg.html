@@ -1065,9 +1065,10 @@
         $('error').hidden = false;
     }
 
-    async function fetchPartner(apiBase, code) {
+    async function fetchPartner(apiBase, code, forceRefresh) {
         const url = new URL(apiBase);
         url.searchParams.set('id', code);
+        if (forceRefresh) url.searchParams.set('refresh', '1');
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 35000);
         try {
@@ -1099,7 +1100,7 @@
         $('error').hidden = true;
         $('loading').hidden = false;
         try {
-            const payload = await fetchPartner(endpoint, code);
+            const payload = await fetchPartner(endpoint, code, params.get('refresh') === '1');
             if (!payload.ok) {
                 const msg = payload.error === 'not_found'
                     ? 'لم نجد روضة مسجّلة بهذا الكود'
